@@ -31,7 +31,6 @@
 | --- | --- |
 | `--transcripts` | 聊天记录快照；默认取 `outputs/ai_quality_chat` 下最新的 `*_latest.json` |
 | `--output` | 目标 YAML，默认 `data/answer/daily/ai_quality_tag_review_context_cases.yaml` |
-| `--timestamp-mode` | `today`（默认，平移到运行当天）/ `keep`（保留原始时间戳） |
 | `--reviews-from` | 继承人工复核结论的既有 YAML，默认就是 `--output` |
 | `--tag-review-json` | 用复核快照 JSON 作为复核来源（可选，历史数据用） |
 
@@ -44,4 +43,9 @@
   且店铺必须在 token 授权范围内，否则返回 404「店铺不存在」。
 - 快照里 `transcript` 已裁掉最后一条 user 消息之后的客服回复（供 YAML 当触发语），
   `transcript_full` 是未裁剪的完整会话（人工复核用）。
+- 生成的 YAML **不写** `context_messages.created_at`：写死会让用例随着日期推移变成
+  "隔夜会话"（生成当天写的是当天，第二天再跑就是昨天的数据）。`/chat/answer` 的每条
+  消息都要带时间戳，交给 runner 在运行时按当前时间兜底填充
+  （`common/answer_runner.py:_prepare_context_messages`，缺失时用 `time.time()` 起算）。
+  case 顶部的 `chat_time` / `chat_time_text` 是溯源信息，不进请求体，保留。
 - `outputs/` 是生成物目录，不进版本库。

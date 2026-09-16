@@ -15,8 +15,9 @@
   就是 ``/chat/answer`` 的触发语；真实会话里位于最后一条 user 消息之后的客服回复会裁掉。
 - 平台内部的 ``\\x07\\x08`` 等控制字符已清洗；图片保留 ``media_type: image`` + ``media_url``，
   其他非文本消息降级为 text + 占位文案（``[图片]`` / ``[订单消息]`` …），保证 content 非空。
-- ``created_at`` 默认平移到运行当天（保持时刻和相对间隔，日期换成今天），便于把会话
-  当成"今天”发生的对话；需要真实时间戳时用 ``--timestamp-mode keep``。
+- 不写 ``created_at``：``/chat/answer`` 的每条消息都要带时间戳，写死进 YAML 会随着
+  日期推移变成"昨天”的会话（生成当天写的是当天，第二天再跑就是隔夜数据）。改为交给
+  runner 在运行时按当前时间兜底填充，见 ``common/answer_runner.py:_prepare_context_messages``。
 
 示例：
 
@@ -158,39 +159,6 @@ def _trim_trailing_assistant(messages: List[Dict[str, Any]]) -> List[Dict[str, A
     return messages[: last_user_index + 1]
 
 
-def _midnight_of(timestamp: Any) -> Optional[int]:
-    try:
-        local = time.localtime(int(float(timestamp)))
-    except (TypeError, ValueError, OSError, OverflowError):
-        return None
-    return int(time.mktime((local.tm_year, local.tm_mon, local.tm_mday, 0, 0, 0, 0, 0, -1)))
-
-
-def _shift_to_today(
-    messages: List[Dict[str, Any]], reference_ts: Optional[float]
-) -> List[Dict[str, Any]]:
-    """把消息时间戳整体挪到 reference_ts 当天：保持时刻与相对间隔，只换日期。"""
-    if reference_ts is None:
-        return messages
-    reference_midnight = _midnight_of(reference_ts)
-    if reference_midnight is None:
-        return messages
-
-    shifted: List[Dict[str, Any]] = []
-    for message in messages:
-        created_at = message.get("created_at")
-        if created_at is None:
-            shifted.append(message)
-            continue
-        message_midnight = _midnight_of(created_at)
-        if message_midnight is None:
-            shifted.append(message)
-            continue
-        day_delta = round((reference_midnight - message_midnight) / 86400)
-        shifted.append({**message, "created_at": int(float(created_at)) + day_delta * 86400})
-    return shifted
-
-
 # ---------------------------------------------------------------------------
 # 用例组装
 # ---------------------------------------------------------------------------
@@ -205,14 +173,11 @@ def _build_case(
     record: Dict[str, Any],
     index: int,
     tag_review: Optional[Dict[str, Any]],
-    *,
-    reference_ts: Optional[float] = None,
 ) -> Dict[str, Any]:
     user = record.get("user") or {}
     worker = _worker_of(record)
     chat_time = record.get("chat_time")
     transcript = _trim_trailing_assistant(_normalize_messages(record.get("transcript") or []))
-    transcript = _shift_to_today(transcript, reference_ts)
     return {
         "seq": index,
         "name": f"qc_{index:03d}_{record.get('shop_id')}_{_record_suffix(record.get('record_id'))}",
@@ -269,8 +234,8 @@ def _emit_case(case: Dict[str, Any]) -> List[str]:
         lines.append(f"        content: {_yaml_str(message.get('content'))}")
         lines.append(f"        media_type: {_yaml_str(message.get('media_type') or 'text')}")
         lines.append(f"        media_url: {_yaml_str(message.get('media_url') or '')}")
-        if message.get("created_at") is not None:
-            lines.append(f"        created_at: {int(message['created_at'])}")
+        # 故意不写 created_at：写死会让用例随着日期推移变成隔夜会话，
+        # 交给 runner 在运行时按当前时间兜底。
     return lines
 
 
@@ -292,12 +257,6 @@ def main() -> int:
         help="既有用例 YAML，用于继承人工复核结论；默认取 --output 指向的文件",
     )
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
-    parser.add_argument(
-        "--timestamp-mode",
-        choices=["today", "keep"],
-        default="today",
-        help="context_messages.created_at：today=平移到运行当天（默认），keep=保留原始时间戳",
-    )
     args = parser.parse_args()
 
     transcript_path = Path(args.transcripts) if args.transcripts else _latest_snapshot(
@@ -337,13 +296,11 @@ def main() -> int:
     ordered = sorted(
         records, key=lambda item: (str(item.get("shop_id")), int(item.get("chat_time") or 0))
     )
-    reference_ts = time.time() if args.timestamp_mode == "today" else None
     cases = [
         _build_case(
             record,
             index,
             reviews.get(str(record.get("record_id"))),
-            reference_ts=reference_ts,
         )
         for index, record in enumerate(ordered, start=1)
     ]
@@ -363,11 +320,7 @@ def main() -> int:
         "# 说明：context_messages 为真实会话原文（通过 /api/users/{id}/messages 拉取），",
         "#       最后一条 user 消息作为 /chat/answer 的触发语；位于其后的客服回复已裁掉；",
         "#       平台控制字符已清洗，图片保留 media_type/media_url，非文本消息降级为 text + 占位文案，",
-        (
-            "#       created_at 已平移到今天（保持时刻与相对间隔）。"
-            if args.timestamp_mode == "today"
-            else "#       created_at 为原始真实时间戳。"
-        ),
+        "#       created_at 不落盘，运行时由 runner 按当前时间填充。",
         f"# 规模：{len(cases)} 条质检记录，会话消息合计 {message_total} 条，"
         f"其中 {reviewed_total} 条带人工复核结论。",
         f"# 店铺分布：{shop_counter}",

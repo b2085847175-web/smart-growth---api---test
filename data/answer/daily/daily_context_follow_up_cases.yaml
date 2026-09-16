@@ -16,9 +16,7 @@ cases:
         content: "[承诺评价返现]"
         media_type: "text"
         media_url: ""
-        created_at: 1789013612
       - role: "user"
         content: "[图片消息]"
         media_type: "image"
         media_url: "https://chat-img.pddugc.com/chat-pic-mall-user-v1/2026-09-10/7b788296-8e89-4a8d-b1a4-71bc5c0e797f.jpeg"
-        created_at: 1789013613

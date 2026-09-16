@@ -63,15 +63,17 @@ cases:
         content: "[承诺评价返现]"
         media_type: "text"
         media_url: ""
-        created_at: 1789013612
       - role: "user"
         content: "[图片消息]"
         media_type: "image"
         media_url: "https://chat-img.pddugc.com/chat-pic-mall-user-v1/2026-09-10/7b788296-8e89-4a8d-b1a4-71bc5c0e797f.jpeg"
-        created_at: 1789013613
     turns:
       - question: "帮我查一下这个订单"
 ```
+
+`context_messages` **不要写** `created_at`。`/chat/answer` 的每条消息都要带时间戳，
+写了就用写的那个固定值，随着日期推移这些用例会变成"昨天/上个月"的会话，严重影响数据。
+不写时 runner 会自动按当前时间填充（`common/answer_runner.py:_prepare_context_messages`）。
 
 ## 建议命名
 
