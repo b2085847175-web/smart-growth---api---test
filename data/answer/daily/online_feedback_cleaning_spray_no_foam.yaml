@@ -1,0 +1,79 @@
+# 线上反馈复现：油污清洁剂喷出来是水不是泡沫，AI 排查两轮后用户坚持仍一直出水。
+# 来源：真实会话记录。已去掉 created_at（改由 runner 运行时按当前时间填充）；
+#       平台控制字符按 api_object/user_messages_api.py 的 clean_content 规则清洗。
+# context-only 用例，最后一条用户消息作为 /chat/answer 的触发语。
+suite:
+  name: online_feedback_cleaning_spray_no_foam
+  mode: sequential
+  quality: true
+  assertions: false
+  match_score: false
+  final_reply_equals_chat: false
+  turn_interval_seconds: 1
+
+target_env: dev
+
+cases:
+  - name: cleaning_spray_no_foam_feedback
+    issue_summary: 反馈泡沫清洁剂喷出来是水不是泡沫，AI 建议多按压、拍图排查后用户仍坚持一直出水
+    context_messages:
+      - role: assistant
+        content: "欢迎您光临本店"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "这什么情况"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "[视频消息]"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "✿天天有妙洁 让家更幸福✿\n亲亲，有什么可以帮您的嘛~"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "您好呀，视频这边看不到内容呢"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "方便用文字描述一下您遇到的情况吗~小妙来帮您看看哈😊"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "喷出来不是泡沫是水"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "啊呀，实在抱歉给您带来不好的体验了呢😔 咱们这款油污清洁剂设计的就是泡沫质地哦，如果喷出来是水状，可能是喷头没按压到位或者管道里还有空气呢，您多按压几次试试看哈"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "要是还是没有泡沫，您拍个瓶身照片这边帮您看看呢🙏"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "[图片消息]"
+        media_type: image
+        media_url: "https://img.alicdn.com/imgextra/i4/O1CN01O4wGXpKVyWK2RowQ_!!4611686018427385653-0-amp.jpg"
+      - role: user
+        content: "[图片消息]"
+        media_type: image
+        media_url: "https://img.alicdn.com/imgextra/i2/O1CN01bL0S3cNTYlI2RowQ_!!4611686018427385653-0-amp.jpg"
+      - role: assistant
+        content: "来啦，看到图了呢～这款是泡沫清洁剂的，喷出来是水状的话，可能是喷头管道里进了空气呢，您先用力多按压几次看看，一般按压几下泡沫就出来了哈～"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "亲爱的，您心仪的好物还在等您带走呢，尽快付款就能优先发货，让干净舒适早点陪伴您～"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "但是一直出来的都是谁"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "但是一直出来的都是水"
+        media_type: text
+        media_url: ""

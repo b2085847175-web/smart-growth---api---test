@@ -39,9 +39,11 @@ ALL_FILES: List[str] = [
     # daily：日常高频验证与线上反馈复现
     "data/answer/daily/ai_quality_tag_review_context_cases.yaml",
     "data/answer/daily/ai_core_intent_qc_context_76.yaml",
+    "data/answer/daily/ai_core_intent_shipping_origin_cases.yaml",
     "data/answer/daily/yusu_20260907_qc_context_cases.yaml",
     "data/answer/daily/daily_product_link_comparison.yaml",
     "data/answer/daily/online_feedback_shop585_blackhead_recommendation.yaml",
+    "data/answer/daily/online_feedback_cleaning_spray_no_foam.yaml",
     # KB 场景分类（超集，只加这一个文件）
     "data/answer/kb_scene_categories/all_categories.yaml",
     # 回归专项
