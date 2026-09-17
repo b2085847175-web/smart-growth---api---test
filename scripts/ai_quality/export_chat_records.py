@@ -9,8 +9,13 @@
    ``outputs/ai_quality_chat/``（属于生成物，不进版本库），供
    ``scripts/ai_quality/generate_context_cases.py`` 生成用例 YAML。
 
-鉴权：优先用 ``.env`` 里的 ``ACCESS_TOKEN_<ENV>``（console 就是 ``ACCESS_TOKEN_CONSOLE``），
-没有配 token 时回退到 ``LOGIN_ACCOUNT_<ENV>`` / ``LOGIN_PASSWORD_<ENV>`` 登录拿 token。
+鉴权：优先用 ``.env`` 里的 ``AI_QUALITY_ACCESS_TOKEN_<ENV>``（console 就是
+``AI_QUALITY_ACCESS_TOKEN_CONSOLE``），没有配 token 时回退到
+``LOGIN_ACCOUNT_<ENV>`` / ``LOGIN_PASSWORD_<ENV>`` 登录拿 token。
+
+这个 token 只服务质检链路（``/api/ai-quality-inspection/*`` 与 ``/api/users/*/messages``），
+名字里带 ``AI_QUALITY_`` 就是为了跟业务接口隔开 —— 该 token 属于线上用户公司的账号，
+够不到线上测试公司的店铺。``/chat/answer`` 不读它，走登录。
 
 示例：
 
@@ -107,7 +112,7 @@ def resolve_runtime(target_env: str) -> Dict[str, Any]:
         base_url = DEFAULT_BASE_URLS.get(env_key.lower(), DEFAULT_BASE_URLS["dev"])
 
     access_token = _first_nonempty(
-        os.getenv(f"ACCESS_TOKEN_{env_key}"),
+        os.getenv(f"AI_QUALITY_ACCESS_TOKEN_{env_key}"),
         os.getenv("CONTEXT_CONSOLE_ACCESS_TOKEN") if env_key == "CONSOLE" else "",
     )
     return {
@@ -126,7 +131,7 @@ def resolve_runtime(target_env: str) -> Dict[str, Any]:
 def access_token_for(runtime: Dict[str, Any]) -> str:
     token = str(runtime.get("access_token") or "").strip()
     if token:
-        print(f"TOKEN_SOURCE ACCESS_TOKEN_{runtime['target_env'].upper()}")
+        print(f"TOKEN_SOURCE AI_QUALITY_ACCESS_TOKEN_{runtime['target_env'].upper()}")
         return token
 
     auth_http = create_http_client(base_url=runtime["base_url"])
@@ -142,7 +147,7 @@ def access_token_for(runtime: Dict[str, Any]) -> str:
 
     if not token:
         raise SystemExit(
-            f"缺少 ACCESS_TOKEN_{runtime['target_env'].upper()}，"
+            f"缺少 AI_QUALITY_ACCESS_TOKEN_{runtime['target_env'].upper()}，"
             f"且用 LOGIN_ACCOUNT_{runtime['target_env'].upper()} 登录也没拿到 token"
         )
     return token

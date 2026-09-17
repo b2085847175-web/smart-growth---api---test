@@ -36,7 +36,8 @@
 
 ## 约定
 
-- 鉴权优先用 `.env` 的 `ACCESS_TOKEN_<ENV>`（console 即 `ACCESS_TOKEN_CONSOLE`），
+- 鉴权优先用 `.env` 的 `AI_QUALITY_ACCESS_TOKEN_<ENV>`（console 即
+  `AI_QUALITY_ACCESS_TOKEN_CONSOLE`），
   没配 token 时回退到 `LOGIN_ACCOUNT_<ENV>` / `LOGIN_PASSWORD_<ENV>` 登录。
 - 质检列表接口 `POST /api/ai-quality-inspection/list` 会自动翻页取全量；
   聊天记录接口 `GET /api/users/{user_id}/messages` 只认 `shop_id` / `startTimeStr` / `endTimeStr`，

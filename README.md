@@ -93,8 +93,10 @@ $env:ANSWER_SUITES = "main_flow,context,multiturn"
 ```
 
 - 质检结果走 `POST /api/ai-quality-inspection/list`（`has_issues=true`），聊天记录走
-  `GET /api/users/{user_id}/messages`；鉴权优先用 `.env` 里的 `ACCESS_TOKEN_CONSOLE`，
-  没配 token 时回退到 `LOGIN_ACCOUNT_CONSOLE` / `LOGIN_PASSWORD_CONSOLE` 登录。
+  `GET /api/users/{user_id}/messages`；鉴权优先用 `.env` 里的
+  `AI_QUALITY_ACCESS_TOKEN_CONSOLE`，没配 token 时回退到
+  `LOGIN_ACCOUNT_CONSOLE` / `LOGIN_PASSWORD_CONSOLE` 登录。
+  这支 token 只有质检脚本读，`/chat/answer` 不读它。
 - 常用参数：`--env`、`--shop-ids`、`--start-time` / `--end-time`、`--limit`（调试）、
   `--output-dir`、`--print-records`；详细说明见 `scripts/ai_quality/README.md`。
 - 中间快照默认落在 `outputs/ai_quality_chat/`（生成物，不进版本库），随时重跑即可重建。
