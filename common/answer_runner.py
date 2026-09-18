@@ -276,6 +276,20 @@ def _resolve_case_files(raw_files: Iterable[str]) -> List[Path]:
 
             path = _PROJECT_ROOT / path
 
+        if path.is_dir():
+
+            # 目录写法：展开成目录下全部 YAML，按文件名排序，保证执行顺序稳定；
+            # 新增数据文件时不用再回来改入口列表。
+            matches = sorted(child for child in path.iterdir() if child.is_file() and child.suffix.lower() in {".yaml", ".yml"})
+
+            if not matches:
+
+                raise FileNotFoundError(f"answer suite directory contains no YAML: {path}")
+
+            resolved.extend(matches)
+
+            continue
+
         if any(char in str(path) for char in "*?["):
 
             matches = sorted(path.parent.glob(path.name))

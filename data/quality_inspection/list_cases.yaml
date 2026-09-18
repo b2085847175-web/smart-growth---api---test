@@ -1,0 +1,32 @@
+# 客服质检列表接口（GET /api/quality-inspection/list）调通用例。
+#
+# 参数口径与质检列表页一致：page / pageSize / level / startTime / endTime / shop_ids。
+# - startTime / endTime 是 UTC+8 的秒级时间戳，这里取「当天 00:00:00 ~ 23:59:59」
+#   （2026-09-18 00:00:00 = 1789660800，2026-09-18 23:59:59 = 1789747199），
+#   换日期跑的时候更新这两行即可。
+# - level 留空表示不按质检等级过滤（ERROR / INFO 是接口返回里出现过的值）。
+# - 用例只验证接口调得通（HTTP 200 + 业务 code 200），不做业务断言。
+suite:
+  name: quality_inspection_list
+  target_env: dev
+
+cases:
+  - name: shop_585_one_day_page_1
+    description: 店铺 585 当天质检记录，第一页 10 条
+    params:
+      page: 1
+      pageSize: 10
+      level: ""
+      startTime: 1789660800
+      endTime: 1789747199
+      shop_ids: "585"
+
+  - name: shop_585_error_level_page_1
+    description: 同上，但只取 level=ERROR 的记录，每页 5 条
+    params:
+      page: 1
+      pageSize: 5
+      level: "ERROR"
+      startTime: 1789660800
+      endTime: 1789747199
+      shop_ids: "585"

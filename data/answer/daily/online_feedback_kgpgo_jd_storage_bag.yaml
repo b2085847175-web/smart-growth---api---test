@@ -1,0 +1,48 @@
+# 客户侧测试反馈：京东 KGPGO 京东自营旗舰店，用户想看收纳包照片。
+# 来源：客户提供的京东会话截图（买家 jd_0964497c11e64205，2026-09-17 17:24:54~17:24:57）。
+# 截图右侧「知识来源」显示：AI理解意图「有没有收纳包的照片，能发一下收纳包的照片吗」，
+# 知识内容：未找到——即这条回复没有命中任何店铺知识内容。
+# 口径：会话前两轮原文照录，最后那条被质疑的 AI 回复（"暂时没有收纳包的单独特写图"）
+#       不写入上下文，改由用例触发同一问法，看 AI 这次怎么答、命中什么场景。
+#       开头 🔊 是京东客服端的语音/播报标记，按截图原样保留。
+# 环境说明：原会话发生在京东店铺（商品 https://item.jd.com/100264309193.html），
+#       当前 dev 运行配置指向店铺 585（天猫，羽素），商品不在 585 下，
+#       所以这条验证的是"AI 面对该问法的处理"，不是京东店铺的完整复现；
+#       要真复现需要把运行环境的 CHAT_SHOP_ID / CHAT_SHOP_NAME 指到京东店铺。
+# 断言：必须命中「是否有实物图」场景（expect.scene），同时按统一口径要求命中场景非空；
+#       场景名取自店铺 585 场景库（data/kb/scenes/shop_585_all.json）与
+#       kb_scene_categories/all_categories.yaml 的 PRODUCT_INFO 分类，不判回复文案。
+suite:
+  name: online_feedback_kgpgo_jd_storage_bag
+  mode: sequential
+  quality: true
+  assertions: true
+  match_score: false
+  final_reply_equals_chat: false
+  turn_interval_seconds: 1
+
+target_env: dev
+
+cases:
+  - name: kgpgo_jd_ask_storage_bag_photo
+    issue_summary: 用户问收纳包照片，AI 答"暂时没有收纳包的单独特写图"，知识库侧显示知识内容未找到
+    source: 客户京东会话截图 2026-09-17
+    shop_name: KGPGO京东自营旗舰店
+    product_id: "100264309193"
+    product_url: "https://item.jd.com/100264309193.html"
+    # 用户要的是实物/实拍图，应命中「是否有实物图」场景
+    expect:
+      scene: 是否有实物图
+    context_messages:
+      - role: user
+        content: "https://item.jd.com/100264309193.html"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "🔊💎 咔嚓📸拍照星人集合啦！本店寻迹全系列相机一应俱全，好物性价比超高，想问参数随时找我～"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "可以看看收纳包的照片吗"
+        media_type: text
+        media_url: ""

@@ -38,6 +38,41 @@ class QualityInspectionAPI:
             "records": data.get("data", {}).get("records", []) if isinstance(data.get("data"), dict) else [],
         }
 
+    def get_inspection_list(
+        self,
+        page: Any = 1,
+        page_size: Any = 10,
+        start_time: Any = None,
+        end_time: Any = None,
+        level: Any = "",
+        shop_ids: Any = "",
+    ) -> Dict[str, Any]:
+        """客服质检列表（质检列表页的查询接口），参数口径与页面筛选条件一致。"""
+        params: Dict[str, Any] = {
+            "page": page,
+            "pageSize": page_size,
+            "level": "" if level is None else level,
+            "startTime": start_time,
+            "endTime": end_time,
+        }
+        if shop_ids:
+            params["shop_ids"] = shop_ids
+
+        response = self.http_client.request("GET", "/api/quality-inspection/list", params=params)
+        data = response.json()
+        body = data.get("data") if isinstance(data.get("data"), dict) else {}
+        return {
+            "status_code": response.status_code,
+            "params": params,
+            "data": data,
+            "code": data.get("code"),
+            "msg": data.get("msg"),
+            "total": body.get("total"),
+            "page": body.get("page"),
+            "page_size": body.get("pageSize"),
+            "records": body.get("list") or [],
+        }
+
     @staticmethod
     def extract_final_response_text(record: Dict[str, Any]) -> Optional[str]:
         actions = record.get("final_response", {}).get("ai_actions", [])

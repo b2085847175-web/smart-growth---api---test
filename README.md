@@ -35,14 +35,17 @@ project_root/
 │   │   └── kb_scene_categories/ # KB 场景生成数据
 │   ├── ai_quality_inspection/   # AI 质检记录快照（records/）
 │   ├── kb/scenes/               # KB 场景导出数据
+│   ├── quality_inspection/      # 客服质检列表接口用例参数
 └── scheduled/                 # 历史定时数据；默认不再执行
 ├── scripts/                     # 数据生成、导出、导入和迁移工具
 ├── testcases/
 │   ├── answer/
 │   │   ├── test_answer_yaml.py  # 回归入口 + answer 单元测试
 │   │   └── test_daily_usage.py  # 日常执行入口
-│   └── product/
-│       └── test_product.py
+│   ├── product/
+│   │   └── test_product.py
+│   └── quality_inspection/
+│       └── test_quality_inspection_list.py  # 质检列表接口调通用例
 ├── run_tests.py
 └── requirements.txt
 ```
@@ -100,11 +103,18 @@ $env:ANSWER_SUITES = "usage_instruction_scene"
   stats / details / actions / final_reply）。命中场景为空时，该附件就是断言失败的直接证据。
 - pytest 参数 `answer_item` 在报告里只显示 `suite::用例` 短标识，不会把整份数据写进报告。
 
+### 客服质检列表接口（调通）
 
+`GET /api/quality-inspection/list` 的参数写在 `data/quality_inspection/list_cases.yaml`，
+一条 case 一组参数（参数名跟接口一致：`page` / `pageSize` / `level` / `startTime` /
+`endTime` / `shop_ids`），时间戳是 UTC+8 的秒级 epoch，换日期要更新。
 
 ```powershell
+.\.venv\Scripts\python.exe run_tests.py --env dev --pattern "test_quality_inspection_list.py" -s
 ```
 
+只验证调得通（HTTP 200 + 业务 code 200），不做业务断言；日志里会打出 `total` 和前 3 条
+记录的 username / level / categories。新增参数只支持上面 6 个，写别的会在收集阶段直接报错。
 
 ### 重复跑 N 次（看稳定性）
 
@@ -151,9 +161,19 @@ $env:ANSWER_ENTRY = "daily"
 
 | entry | 数据范围 | 收集到的用例数 | 说明 |
 |---|---|---:|---|
+| `daily` | `data/answer/daily` 整个目录（13 个文件） | 315 | 315 条数据用例，无单测 |
+| `regression` | regression + smoke | 1230 | 1202 条 + 28 个单测 |
+| `all` | `data/answer` 下全部 dev 数据 | 3017 | 2989 条 + 28 个单测 |
 
+（收集数 = 数据用例 + `test_answer_yaml.py` 里那 28 个不发请求的单元测试；daily 入口跑的是
+`test_daily_usage.py`，里面没有单测）
 
+入口列表里**既可以写单个 YAML 路径，也可以写目录**：写目录时会展开成目录下全部 YAML，
+按文件名排序执行，新增数据文件不用再回来改入口列表。
 
+注意 `daily` 目录里有 3 个文件声明了非 dev 环境，它们按自己的 `target_env` 跑
+（suite 的 `target_env` 优先于 `--env`）：`daily_context_follow_up_cases.yaml`、
+`received_goods_image_context.yaml`（console）、`shop_347_formal_usage_steps.yaml`（prod，归一成 console）。
 
 ### 命中场景断言（require_scene_hit）
 

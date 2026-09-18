@@ -1,17 +1,19 @@
 ﻿"""`/chat/answer` 执行入口：daily / regression / all。
 
-- daily：日常执行，只放少量高频验证数据。
+- daily：日常执行，整个 `data/answer/daily` 目录。
 - regression：回归执行，回归专项和基础冒烟数据都在这里。
-- all：全量，覆盖 data/answer 下所有 dev 环境数据（2916 条），需要时手动跑。
-- 新增文件时，直接把 YAML 路径加到下面的列表里。
+- all：全量，覆盖 data/answer 下所有 dev 环境数据，需要时手动跑。
+- 列表里既可以写单个 YAML 路径，也可以写目录（目录会展开成下面全部 YAML，按文件名排序）。
 """
 
 from typing import Dict, List
 
-# 日常执行数据；保持 1-2 个文件，方便每天快速跑。
+# 日常执行数据：整个 daily 目录，目录下所有 YAML 都会执行，新增文件不用再回来改这里。
+# 注意：目录里声明了 console / prod 环境的文件也会一起跑（suite 的 target_env 优先于 --env）：
+#   daily_context_follow_up_cases.yaml、received_goods_image_context.yaml、
+#   shop_347_formal_usage_steps.yaml。
 DAILY_FILES: List[str] = [
-    # AI质检记录（console 10 个店铺 116 条）对应的真实会话上下文用例，其中 20 条带人工复核结论。
-    "data/answer/daily/online_feedback_remark_8piece_set.yaml",
+    "data/answer/daily/online_feedback_kgpgo_jd_storage_bag.yaml",
 ]
 
 # 回归执行数据；和日常完全分开。
