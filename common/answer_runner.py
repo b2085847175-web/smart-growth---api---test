@@ -50,6 +50,8 @@ from common.case_order import normalize_last_order_info, resolve_last_order_time
 
 from common.case_product import extract_product_from_content, normalize_inquiry_product
 
+from common import allure_reporter
+
 from common.paths import project_root
 
 
@@ -448,6 +450,32 @@ def _load_answer_suites() -> List[Dict[str, Any]]:
 
 
 
+class AnswerItem:
+    """pytest 参数包装：报告里只显示简短标识，不把整份 suite 数据写进 Allure。"""
+
+    __slots__ = ("kind", "suite", "case", "label")
+
+    def __init__(self, kind: str, suite: Dict[str, Any], case: Optional[Dict[str, Any]], label: str) -> None:
+
+        self.kind = kind
+
+        self.suite = suite
+
+        self.case = case
+
+        self.label = label
+
+    def __getitem__(self, key: str) -> Any:
+
+        return getattr(self, key)
+
+    def __repr__(self) -> str:
+
+        return self.label
+
+
+
+
 def _answer_items() -> List[Any]:
 
     params: List[Any] = []
@@ -464,7 +492,7 @@ def _answer_items() -> List[Any]:
 
                 pytest.param(
 
-                    {"kind": "parallel_suite", "suite": suite},
+                    AnswerItem("parallel_suite", suite, None, f"{suite['suite_name']}#parallel"),
 
                     id=f"{_slug(suite['suite_name'], 'suite')}_parallel_all",
 
@@ -476,13 +504,15 @@ def _answer_items() -> List[Any]:
 
         for index, case in enumerate(cases, start=1):
 
+            case_name = str(case.get("name", ""))
+
             params.append(
 
                 pytest.param(
 
-                    {"kind": "case", "suite": suite, "case": case},
+                    AnswerItem("case", suite, case, f"{suite['suite_name']}::{case_name}"),
 
-                    id=_case_param_id(suite["suite_name"], case.get("name", ""), index, mode),
+                    id=_case_param_id(suite["suite_name"], case_name, index, mode),
 
                 )
 
@@ -1497,6 +1527,22 @@ def _run_answer_case(
 
 
 
+    allure_reporter.case_metadata(
+
+        suite_name=suite["suite_name"],
+
+        case_name=case_name,
+
+        target_env=suite.get("target_env", ""),
+
+        username=runtime_username,
+
+        questions=[turn["question"] for turn in execution_turns],
+
+    )
+
+
+
     _safe_print(
 
         f"ANSWER_CASE suite={suite['suite_name']} mode={suite['mode']} case_name={case_name} "
@@ -1516,6 +1562,8 @@ def _run_answer_case(
         expected = _normalize_expect(turn.get("expect", {}))
 
         assertions_enabled = suite["assertions"]
+
+        allure_reporter.attach_question(turn_index, question)
 
         turn_send_at = time.time()
 
@@ -1617,6 +1665,8 @@ def _run_answer_case(
 
             )
 
+            allure_reporter.attach_reply(turn_index, chat_reply)
+
 
 
             if assertions_enabled and expected:
@@ -1674,7 +1724,9 @@ def _run_answer_case(
                     f"turn_index={turn_index} scenes={scene_hits}"
                 )
 
+                allure_reporter.attach_scene_hits(turn_index, scene_hits, scene_required)
 
+                allure_reporter.attach_quality_record(turn_index, normalized_record)
 
                 if assertions_enabled and scene_required:
 

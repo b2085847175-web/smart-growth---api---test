@@ -15,6 +15,7 @@ project_root/
 ├── api_object/                  # 接口对象
 ├── common/
 │   ├── answer_runner.py         # answer 用例执行引擎
+│   ├── allure_reporter.py       # Allure 元信息与附件（未装 allure 时自动降级）
 │   ├── case_order.py
 │   ├── case_product.py
 │   ├── http_client.py
@@ -79,6 +80,46 @@ $env:ANSWER_ENTRY = "regression"
 $env:ANSWER_SUITES = "main_flow,context,multiturn"
 .\.venv\Scripts\python.exe run_tests.py --env dev --pattern "test_answer_yaml.py" -v
 ```
+
+### 生成 Allure 报告
+
+执行时加 `--allure`，跑完自动把结果生成 HTML 报告：
+
+```powershell
+$env:ANSWER_ENTRY = "all"
+$env:ANSWER_SUITES = "usage_instruction_scene"
+.\.venv\Scripts\python.exe run_tests.py --env dev --pattern "test_answer_yaml.py" -n 4 --allure
+# 报告：outputs/allure-report，查看：allure open "outputs\allure-report"
+```
+
+- 原始结果写 `outputs/allure-results`（每次运行前清空），HTML 报告写 `outputs/allure-report`，
+  两个目录都是生成物、不进版本库，可用 `--allure-dir` / `--allure-report-dir` 改。
+- 没装 allure 命令行时只写原始结果，并打印手动生成报告的命令。
+- 报告里每个用例按 suite 分组，标题是用例名，参数带 `target_env` / `username` / 轮数；
+  每一轮都挂了附件：**提问**、**AI 回复**、**命中场景**、**质检记录**（level / categories /
+  stats / details / actions / final_reply）。命中场景为空时，该附件就是断言失败的直接证据。
+- pytest 参数 `answer_item` 在报告里只显示 `suite::用例` 短标识，不会把整份数据写进报告。
+
+
+
+```powershell
+```
+
+
+### 重复跑 N 次（看稳定性）
+
+装了 `pytest-repeat`，加 `--count=N` 即可把选中的用例重复跑 N 次，每次都是独立
+test item（Allure 里就是 N 条，各自带提问/回复/命中场景附件）：
+
+```powershell
+$env:ANSWER_ENTRY = "daily"
+.\.venv\Scripts\python.exe run_tests.py --env dev --pattern "test_daily_usage.py" --count=20 -s
+```
+
+看命中分布：`grep -h "ANSWER_QUALITY_SCENE" 输出日志 | sed 's/.*scenes=//' | sort | uniq -c`。
+
+另一条路是 suite 的 `mode: stability` + `repeat: N` + `min_pass_rate`，跑一次给出命中率汇总，
+但 Allure 里只算一条用例。两者二选一，别叠着用。
 
 ### AI 质检聊天记录 → 上下文用例
 

@@ -4,9 +4,17 @@
 # 测试框架
 # pytest 版本以 .venv 实际安装的为准：原声明 8.2.2，但本地验证通过的是 9.0.3。
 pytest==9.0.3
-# 全量（约 2916 条）串行要几小时，并行才跑得完，用 `run_tests.py ... -n 4`。
+# 全量（约 2989 条）串行要几小时，并行才跑得完，用 `run_tests.py ... -n 4`。
 # conftest.py 里那段 PYTHONUTF8 补丁就是为它加的。
 pytest-xdist==3.8.0
+
+# Allure 报告：run_tests.py --allure 生成 outputs/allure-results 与 outputs/allure-report。
+# 看 HTML 报告需要另外装 allure 命令行（allure generate / open，依赖 Java）。
+allure-pytest==2.16.0
+
+# 单条用例重复跑 N 次（稳定性观察）：run_tests.py ... --count=20。
+# 与 pytest 9.0.3 实测兼容；重复次数不建议和 suite 的 mode: stability 混用。
+pytest-repeat==0.9.4
 
 # HTTP 请求
 requests==2.31.0
