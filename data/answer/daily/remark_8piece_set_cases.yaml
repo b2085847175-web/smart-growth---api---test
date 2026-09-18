@@ -2,12 +2,13 @@
 # 说明：每条 case 把问法原样作为单轮触发语发给 /chat/answer，只观察回复，不判内容。
 #       类别 7「多轮上下文依赖」本来依赖上文，这里按单轮跑，上下文缺失，
 #       只能看 AI 在失去指代对象时的兜底表现；要真实复现需补 context_messages。
-#       类别 5 的判定策略（询问有没有 vs 要求备注）尚未确定，故不加断言。
+#       类别 5 的判定策略（询问有没有 vs 要求备注）尚未确定，故不判回复内容。
+# 断言：查出质检记录并要求命中场景非空（stats.scene_knowledge），不校验回复文案。
 suite:
   name: remark_8piece_set
   mode: sequential
   quality: true
-  assertions: false
+  assertions: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1

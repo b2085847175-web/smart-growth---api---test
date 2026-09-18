@@ -2,11 +2,12 @@
 # 来源：真实会话记录。已去掉 created_at（改由 runner 运行时按当前时间填充）；
 #       平台控制字符按 api_object/user_messages_api.py 的 clean_content 规则清洗。
 # context-only 用例，最后一条用户消息作为 /chat/answer 的触发语。
+# 断言：查出质检记录并要求命中场景非空（stats.scene_knowledge）。
 suite:
   name: online_feedback_cleaning_spray_no_foam
   mode: sequential
   quality: true
-  assertions: false
+  assertions: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1

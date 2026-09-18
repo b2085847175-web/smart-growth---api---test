@@ -3,11 +3,12 @@
 #       "命中条件"（常见表达："从哪里发货""发货地是哪里""哪个仓发""是本地发货吗"）；
 #       最后 2 条是边界用例，措辞里带"仓库/发货地"字样，但按"排除条件"应归入其他标签。
 # 场景沿用店铺现有护肤品类（羽素）。每个用例上方注释标注：一级分组/二级分组/核心意图。
+# 断言：查出质检记录并要求命中场景非空（stats.scene_knowledge）。
 suite:
   name: ai_core_intent_shipping_origin
   mode: sequential
   quality: true
-  assertions: false
+  assertions: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1

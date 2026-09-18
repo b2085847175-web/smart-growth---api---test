@@ -2,11 +2,12 @@
 # 说明：截图中的聊天图片没有原始媒体 URL，统一还原为 [图片消息] / [订单消息] 占位。
 # 每个 context-only 用例保留到最后一条用户消息作为触发语。reference_replies 保存截图中的原客服回复，仅供后续断言设计参照，当前运行器不会将其发送给接口。
 # 截图里无法辨认的装饰性前缀表情未做臆测还原。
+# 断言：查出质检记录并要求命中场景非空（stats.scene_knowledge）。
 suite:
   name: yusu_20260907_qc_context
   mode: sequential
   quality: true
-  assertions: false
+  assertions: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1

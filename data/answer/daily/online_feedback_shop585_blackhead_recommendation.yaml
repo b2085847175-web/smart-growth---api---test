@@ -1,8 +1,9 @@
 # 线上反馈复现:AI 不应回复“店铺只有这一款去黑头产品”。
+# 断言：回复不得包含"只有这一款"类表述，且质检命中场景非空（stats.scene_knowledge）。
 suite:
   name: online_feedback_shop585_blackhead_recommendation
   mode: sequential
-  quality: false
+  quality: true
   match_score: false
   final_reply_equals_chat: false
   assertions: true

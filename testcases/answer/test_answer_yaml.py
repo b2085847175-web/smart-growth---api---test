@@ -58,7 +58,12 @@ def test_answer_yaml(answer_item: Dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 # Unit tests for ChatAPI and answer assertion logic (no network required)
 # ---------------------------------------------------------------------------
-from common.answer_runner import _assert_quality_record, _run_answer_case
+from common.answer_runner import (
+    _assert_quality_record,
+    _assert_scene_hit,
+    _run_answer_case,
+    _scene_hit_required,
+)
 
 
 class _Response:
@@ -301,6 +306,40 @@ def test_one_empty_reply_is_rejected() -> None:
             True,
             _chat_response("sendMessage", {"contentType": "text", "content": "chat reply"}),
         )
+
+
+def _scene_record(scenes: Any) -> Dict[str, Any]:
+    record = _quality_record()
+    record["stats_map"] = {"scene_knowledge": list(scenes)}
+    return record
+
+
+def test_scene_hit_fails_when_scene_knowledge_is_empty() -> None:
+    with pytest.raises(AssertionError, match="命中场景为空"):
+        _assert_scene_hit("no-scene", 1, _scene_record([]))
+
+
+def test_scene_hit_passes_when_scene_knowledge_is_present() -> None:
+    _assert_scene_hit("has-scene", 1, _scene_record(["使用说明"]))
+
+
+@pytest.mark.parametrize("scenes", [[], ["  ", ""], ["\t\n"]])
+def test_scene_hit_ignores_blank_scene_names(scenes: Any) -> None:
+    with pytest.raises(AssertionError, match="命中场景为空"):
+        _assert_scene_hit("blank-scene", 1, _scene_record(scenes))
+
+
+def test_scene_hit_is_required_by_default() -> None:
+    assert _scene_hit_required({"require_scene_hit": True}, {}, {})
+
+
+@pytest.mark.parametrize("override", ["suite", "case", "turn"])
+def test_scene_hit_can_be_disabled(override: str) -> None:
+    suite = {"require_scene_hit": override != "suite"}
+    case = {"require_scene_hit": False} if override == "case" else {}
+    expected = {"require_scene_hit": False} if override == "turn" else {}
+
+    assert not _scene_hit_required(suite, case, expected)
 
 
 def test_transport_error_fails_when_business_assertions_are_disabled() -> None:

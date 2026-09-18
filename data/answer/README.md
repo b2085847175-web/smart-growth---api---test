@@ -75,6 +75,18 @@ cases:
 写了就用写的那个固定值，随着日期推移这些用例会变成"昨天/上个月"的会话，严重影响数据。
 不写时 runner 会自动按当前时间填充（`common/answer_runner.py:_prepare_context_messages`）。
 
+## 断言口径：命中场景非空
+
+`quality: true` + `assertions: true` 的 suite，每轮调用完 `/chat/answer` 都会断言
+**质检命中场景非空**（`stats.scene_knowledge`，含 `details["场景知识库"]` 回填）。
+命中为空时报 `<用例> turn N 命中场景为空`，日志里对应的行是
+`ANSWER_QUALITY_SCENE ... scenes=[...]`。
+
+- 整个 suite 不要这条断言：`require_scene_hit: false`。
+- 单条用例确实不该命中场景（例如问的是质检点规则本身）：在 case 顶层写
+  `require_scene_hit: false`，只想放过某一轮就写在那一轮的 `expect` 下。
+- 这条只判"有没有命中"，要判"命中哪个场景"仍用 `expect.scene`。
+
 ## 建议命名
 
 - 文件名使用英文小写 + 下划线。

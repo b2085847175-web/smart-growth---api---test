@@ -1,14 +1,15 @@
 # /chat/answer 基础回复冒烟测试
 # - 用途：验证 AI 面对常见简单问题时可以正常返回回复。
-# - assertions: false 时不校验固定文案，但测试代码仍会校验接口成功且返回 assistant 消息。
+# - 不校验固定文案，但校验接口成功、返回 assistant 消息、质检命中场景非空（stats.scene_knowledge）。
+# - 个别用例确实不该命中场景时，在 case 或该轮 expect 下写 require_scene_hit: false 豁免。
 suite:
   name: basic_reply_smoke
   mode: sequential
-  quality: false
+  quality: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1
-  assertions: false
+  assertions: true
 
 target_env: dev
 

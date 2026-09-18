@@ -1,8 +1,9 @@
-﻿suite:
+﻿# 随机账号冒烟：只校验接口成功 + 质检命中场景非空（stats.scene_knowledge），不校验固定文案。
+suite:
   name: "random_account_smoke"
   mode: "sequential"
-  quality: false
-  assertions: false
+  quality: true
+  assertions: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1

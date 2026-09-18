@@ -1,18 +1,19 @@
 # /chat/answer 场景多轮造数据
 # - 文件用途：由原单轮场景用例转换而来，用于批量构造多轮对话数据。
-# - assertions：false 表示不做业务断言，不校验 expect、match_score、质检或 final_reply。
-# - quality：false 表示不查询质检记录，避免造数据过程被质检结果阻断。
+# - 断言：每一轮都要求质检命中场景非空（stats.scene_knowledge），不校验回复文案。
+#         注意：本文件 936 条 × 3 轮，开启质检后每轮都要查一次质检记录，耗时显著增加。
+# - quality：true 表示每轮查询质检记录，查不到记录即失败。
 # - cases：每个 case 至少 3 轮，按顺序发送并累积上下文。
 suite:
   name: scene_multiturn
   mode: sequential
-  quality: false
+  quality: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1
   quality_retries: 10
   quality_retry_interval_seconds: 2
-  assertions: false
+  assertions: true
 target_env: dev
 cases:
 - name: scene_001_01

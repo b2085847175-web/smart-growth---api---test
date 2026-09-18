@@ -1,14 +1,15 @@
 # 合并数据：以店铺585测试数据为基准，合并正常、异常和官方质检草稿场景。
 # 说明：588/690 中与585仅商品链接不同的重复问题未重复加入；699 商品链接已替换为585商品链接。
 # 运行：target_env 固定为 dev；当前项目 dev 运行配置指向店铺585。
+# 断言：查出质检记录并要求命中场景非空（stats.scene_knowledge）。
 suite:
   name: shop_585_ai_quality_combined
   mode: sequential
-  quality: false
+  quality: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1
-  assertions: false
+  assertions: true
 target_env: dev
 cases:
   - name: learning_candidate_shampoo_oily_scalp

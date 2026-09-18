@@ -1,11 +1,12 @@
 # 日常问题：根据两个淘宝商品链接判断是否为同一商品。
+# 断言：查出质检记录并要求命中场景非空（stats.scene_knowledge）。
 suite:
   name: daily_product_link_comparison
   mode: sequential
-  quality: false
+  quality: true
   match_score: false
   final_reply_equals_chat: false
-  assertions: false
+  assertions: true
   turn_interval_seconds: 0
 
 target_env: dev

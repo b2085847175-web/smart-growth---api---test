@@ -8,12 +8,13 @@
 #       created_at 已平移到今天（保持时刻与相对间隔）。
 # 规模：33 条质检记录，会话消息合计 453 条，其中 0 条带人工复核结论。
 # 店铺分布：917×8, 926×2, 927×10, 928×3, 941×10
-# 断言策略：quality/assertions 均为 false，只执行接口并观察回复。
+# 断言策略：只断言质检命中场景非空（stats.scene_knowledge），不判回复内容；
+#          个别用例确实不该命中场景时，在 case 或该轮 expect 下写 require_scene_hit: false 豁免。
 suite:
   name: ai_quality_tag_review_context
   mode: sequential
   quality: true
-  assertions: false
+  assertions: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1

@@ -1,12 +1,14 @@
 # 根据质检详情截图还原的历史上下文调用数据。
 # 截图底部 07:22:00 的 AI 回复未完整展示，因此不写入不可确认的内容。
+# 断言：查出质检记录并要求命中场景非空（stats.scene_knowledge）。个别用例确实不该命中场景时，
+#       在 case 或该轮 expect 下写 require_scene_hit: false 豁免。
 suite:
   name: screenshot_history
   mode: sequential
-  quality: false
+  quality: true
   match_score: false
   final_reply_equals_chat: false
-  assertions: false
+  assertions: true
   turn_interval_seconds: 1
 target_env: dev
 

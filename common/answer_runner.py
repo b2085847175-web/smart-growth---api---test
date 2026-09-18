@@ -88,6 +88,8 @@ DEFAULT_SUITE_OPTIONS: Dict[str, Any] = {
 
     "assertions": True,
 
+    "require_scene_hit": True,
+
     "match_score": False,
 
     "final_reply_equals_chat": True,
@@ -333,6 +335,8 @@ def _normalize_suite_options(data_path: Path, raw_suite: Dict[str, Any]) -> Dict
         "quality": _as_bool(merged.get("quality"), True),
 
         "assertions": _as_bool(merged.get("assertions"), True),
+
+        "require_scene_hit": _as_bool(merged.get("require_scene_hit"), True),
 
         "match_score": _as_bool(merged.get("match_score"), False),
 
@@ -775,6 +779,8 @@ def _normalize_case(case_data: Dict[str, Any]) -> Dict[str, Any]:
 
         "last_order_info": case_data.get("last_order_info"),
 
+        "require_scene_hit": case_data.get("require_scene_hit"),
+
         "_suite_file": case_data.get("_suite_file"),
 
     }
@@ -969,6 +975,52 @@ def _scene_expected_hit(expected_scene: str, actual_scenes: List[str]) -> bool:
 
     return any(expected_scene in actual_scene for actual_scene in normalized_actuals)
 
+
+
+
+
+def _scene_hits(normalized_record: Dict[str, Any]) -> List[str]:
+
+    return [
+        str(scene).strip()
+        for scene in normalized_record["stats_map"].get("scene_knowledge", [])
+        if str(scene).strip()
+    ]
+
+
+
+
+def _scene_hit_required(
+    suite: Dict[str, Any],
+    normalized_case: Dict[str, Any],
+    expected: Dict[str, Any],
+) -> bool:
+
+    if not suite.get("require_scene_hit", True):
+
+        return False
+
+    if normalized_case.get("require_scene_hit") is False:
+
+        return False
+
+    return expected.get("require_scene_hit") is not False
+
+
+
+
+def _assert_scene_hit(
+    case_label: str,
+    turn_index: int,
+    normalized_record: Dict[str, Any],
+) -> None:
+
+    actual_scenes = _scene_hits(normalized_record)
+
+    assert actual_scenes, (
+        f"[{case_label}] turn {turn_index} 命中场景为空 | "
+        f"stats.scene_knowledge: {normalized_record['stats_map'].get('scene_knowledge', [])}"
+    )
 
 
 
@@ -1612,6 +1664,21 @@ def _run_answer_case(
                 assert selected_record is not None, f"[{case_label}] turn {turn_index} did not match quality record"
 
                 normalized_record = quality_client.normalize_quality_record(selected_record)
+
+                scene_hits = _scene_hits(normalized_record)
+
+                scene_required = _scene_hit_required(suite, normalized_case, expected)
+
+                _safe_print(
+                    f"ANSWER_QUALITY_SCENE suite={suite['suite_name']} case_name={case_name} "
+                    f"turn_index={turn_index} scenes={scene_hits}"
+                )
+
+
+
+                if assertions_enabled and scene_required:
+
+                    _assert_scene_hit(case_label, turn_index, normalized_record)
 
                 if expected or suite["final_reply_equals_chat"]:
 

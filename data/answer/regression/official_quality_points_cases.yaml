@@ -1,21 +1,21 @@
 # 根据 D:/Download/官方质检点最终版.xlsx 生成的官方质检点测试数据。
 #
-# 已移除全部 expect：原先每条断言 expect.scene 命中同名二级质检点，实测 80 条
-# 全部失败（stats.scene_knowledge missing expected scene）。期望本身未经有效性
-# 验证，保留只会让每日回归恒红。现在只跑接口、不判内容。
+# 断言口径：只要求质检命中场景非空（stats.scene_knowledge），不校验具体场景名。
+# 原先每条断言 expect.scene 命中同名二级质检点，实测 80 条全部失败
+# （stats.scene_knowledge missing expected scene），那种逐条期望未经有效性验证，
+# 已全部移除；现在统一按"有命中场景"判定。
 #
-# suite 里 assertions/quality 都为 false。quality 也必须关：runner 在 quality=true
-# 时会无条件 assert selected_record is not None，那同样是一条会失败的断言。
+# 个别用例确实不该命中场景时，在 case 或该轮 expect 下写 require_scene_hit: false 豁免。
 suite:
   name: official_quality_points
   mode: sequential
-  quality: false
+  quality: true
   match_score: false
   final_reply_equals_chat: false
   turn_interval_seconds: 1
   quality_retries: 10
   quality_retry_interval_seconds: 2
-  assertions: false
+  assertions: true
 target_env: dev
 cases:
   - name: "未发送欢迎语"

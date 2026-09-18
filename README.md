@@ -101,8 +101,8 @@ $env:ANSWER_SUITES = "main_flow,context,multiturn"
   `--output-dir`、`--print-records`；详细说明见 `scripts/ai_quality/README.md`。
 - 中间快照默认落在 `outputs/ai_quality_chat/`（生成物，不进版本库），随时重跑即可重建。
 - 生成脚本输出到 `data/answer/daily/ai_quality_tag_review_context_cases.yaml`（全量重写），
-  从既有 YAML 继承人工复核结论 `tag_review`，由 daily 入口执行；用例 `assertions: false`，
-  只执行接口观察回复。
+  从既有 YAML 继承人工复核结论 `tag_review`，由 daily 入口执行；用例 `assertions: true`，
+  只断言质检命中场景非空（`stats.scene_knowledge`），不判回复内容。
 
 ## answer 入口
 
@@ -110,27 +110,31 @@ $env:ANSWER_SUITES = "main_flow,context,multiturn"
 
 | entry | 数据范围 | 收集到的用例数 | 说明 |
 |---|---|---:|---|
-| `daily` | `data/answer/daily` 里 1 个文件 | 135 | 116 条数据用例 + 19 个单测 |
-| `regression` | regression + smoke | 1221 | 1202 条 + 19 个单测 |
-| `all` | `data/answer` 下全部 dev 数据 | 2935 | 2916 条 + 19 个单测 |
 
-（收集数 = 数据用例 + `test_answer_yaml.py` 里那 19 个不发请求的单元测试）
 
-### official_quality_points 已移除断言
 
-`data/answer/regression/official_quality_points_cases.yaml` 的 expect 已全部移除，
-`assertions` 和 `quality` 都改为 `false`，现在只跑接口、不判内容。
 
-原因：原先每条断言 `expect.scene` 命中同名二级质检点，实测 80 条 **100% 失败**，
-统一报 `stats.scene_knowledge missing expected scene: <质检点名称>`。而同为场景
-断言的 `all_categories` 60 条只挂了 1 条 —— 断言机制和 dev 环境都是好的，问题
-出在这批由「官方质检点最终版.xlsx」自动生成的期望上，没做过有效性验证。
+### 命中场景断言（require_scene_hit）
 
-`quality` 也必须关：runner 在 `quality=true` 时会无条件
-`assert selected_record is not None`，那同样是一条会失败的断言。
+所有 `quality: true` + `assertions: true` 的用例，调用完 `/chat/answer` 查到质检记录后，
+都会断言 **命中场景非空**：`stats.scene_knowledge`（含 `details["场景知识库"]` 回填）里
+至少要有一个场景名，为空就失败，报错信息为 `<用例> turn N 命中场景为空`。
 
-注意这个文件同时被 `regression` 和 `all` 两个入口引用，那两个入口跑这 80 条时
-也不再判内容了。
+- suite 开关：`require_scene_hit`，默认 `true`；写成 `false` 表示这个 suite 不查场景。
+- 单条豁免：在 case 顶层或某一轮 `expect` 下写 `require_scene_hit: false`。
+  适用于"本来就不该命中店铺场景"的用例（例如问的是质检点规则本身）。
+- 每次查到质检记录都会打一行 `ANSWER_QUALITY_SCENE ... scenes=[...]`，便于确认到底命中了什么。
+
+这是**非空断言**，不校验具体场景名；要校验指定场景，仍用 `expect.scene`。
+
+### official_quality_points 的历史
+
+`data/answer/regression/official_quality_points_cases.yaml` 原先每条断言 `expect.scene`
+命中同名二级质检点，实测 80 条 **100% 失败**（`stats.scene_knowledge missing expected scene`），
+因为这些期望由「官方质检点最终版.xlsx」自动生成、没做过有效性验证，所以那批 expect 已移除。
+
+现在这个文件按统一的非空口径判定，不再校验具体场景名。注意它同时被 `regression` 和
+`all` 两个入口引用。
 
 ### all 的两条口径
 
@@ -147,7 +151,7 @@ $env:ANSWER_ENTRY = "regression"
 
 ### 本地跑全量
 
-2916 条串行要 8 小时以上，必须开并行：
+2989 条串行要 8 小时以上，必须开并行：
 
 ```powershell
 $env:ANSWER_ENTRY = "all"
@@ -207,6 +211,7 @@ suite 策略写在 YAML 文件头部：
 
 - `quality: true` 查询并校验质检记录。
 - `assertions: true` 启用回复/知识/动作断言。
+- `require_scene_hit: true`（默认开）要求质检命中场景非空，见上文「命中场景断言」。
 - `match_score: true` 校验匹配度。
 - `final_reply_equals_chat: true` 校验最终回复与 chat 返回一致。
 - `turn_interval_seconds` 控制 turn 间隔。
