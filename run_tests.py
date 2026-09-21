@@ -79,6 +79,9 @@ def main() -> int:
 
     if args.env:
         os.environ["ENV"] = args.env
+        # suite 未声明 target_env 时的兜底只看这个变量（.env 的 ENV 不再参与），
+        # 避免忘了写 target_env 的用例直接落到正式环境。
+        os.environ["RUN_TARGET_ENV"] = args.env
 
     top_level_dir = Path(args.top_level_dir).resolve() if args.top_level_dir else project_root
     if str(top_level_dir) not in sys.path:

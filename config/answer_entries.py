@@ -6,7 +6,7 @@
 - 列表里既可以写单个 YAML 路径，也可以写目录（目录会展开成下面全部 YAML，按文件名排序）。
 """
 
-from typing import Dict, List
+from typing import Any, Dict, List
 
 # 日常执行数据：整个 daily 目录，目录下所有 YAML 都会执行，新增文件不用再回来改这里。
 # 注意：目录里声明了 console / prod 环境的文件也会一起跑（suite 的 target_env 优先于 --env）：
@@ -16,11 +16,16 @@ DAILY_FILES: List[str] = [
     "data/answer/daily/online_feedback_kgpgo_jd_storage_bag.yaml",
 ]
 
-# 回归执行数据；和日常完全分开。
-REGRESSION_FILES: List[str] = [
+# 回归执行数据；和日常完全分开。规模控制在 500 多条核心用例，方便每天跑完。
+#
+# scene_multiturn 是全量数据里最大的一份（936 条 = 127 个场景 × 2~16 种问法），
+# 回归只取每个场景的前 2 种问法（254 条），全量仍然在 all 入口跑。
+# 入口项支持 dict 写法：{"path": ..., "case_names": "<正则>"}，
+# 正则匹配 YAML 里的原始 case name，匹配不到任何用例会在加载阶段直接报错。
+REGRESSION_FILES: List[Any] = [
     "data/answer/regression/multiturn_cases.yaml",
     "data/answer/regression/official_quality_points_cases.yaml",
-    "data/answer/regression/scene_multiturn_cases.yaml",
+    {"path": "data/answer/regression/scene_multiturn_cases.yaml", "case_names": r"^scene_\d+_0[12]$"},
     "data/answer/regression/usage_instruction_scene_cases.yaml",
     "data/answer/smoke/basic_reply_smoke_cases.yaml",
     "data/answer/smoke/random_account_cases.yaml",
@@ -63,8 +68,19 @@ ALL_FILES: List[str] = [
     "data/answer/core/screenshot_history_cases.yaml",
 ]
 
+# 每个入口的 suite 默认覆盖项（YAML 的 suite 段里写了则以 YAML 为准）。
+#
+# 日常 / 回归只做"接口调通"级别的回归：只要 /chat/answer 返回成功就算通过，
+# 不因为"命中场景为空"判失败；显式写了 expect.scene 的用例仍然照常断言。
+# all 入口保留场景断言，作为发现场景问题的退路（全量数据 + 完整断言）。
+ENTRY_SUITE_DEFAULTS: Dict[str, Dict[str, Any]] = {
+    "daily": {"require_scene_hit": False},
+    "regression": {"require_scene_hit": False},
+    "all": {},
+}
+
 # 对外暴露三个入口。
-ANSWER_ENTRIES: Dict[str, List[str]] = {
+ANSWER_ENTRIES: Dict[str, List[Any]] = {
     "daily": DAILY_FILES,
     "regression": REGRESSION_FILES,
     "all": ALL_FILES,

@@ -10,7 +10,7 @@ from typing import Any, Dict, List
 import pytest
 
 from common import answer_runner as runner
-from config.answer_entries import ANSWER_ENTRIES, DAILY_ENTRY
+from config.answer_entries import ANSWER_ENTRIES, DAILY_ENTRY, ENTRY_SUITE_DEFAULTS
 
 
 def _selected_entry() -> str:
@@ -27,11 +27,14 @@ def _daily_answer_items() -> List[Any]:
     """Load pytest params for the selected daily entry."""
     entry = _selected_entry()
     original = runner.ANSWER_DATA_FILES
+    original_defaults = runner.ANSWER_SUITE_DEFAULTS
     runner.ANSWER_DATA_FILES = ANSWER_ENTRIES[entry]
+    runner.ANSWER_SUITE_DEFAULTS = ENTRY_SUITE_DEFAULTS[entry]
     try:
         return runner._answer_items()
     finally:
         runner.ANSWER_DATA_FILES = original
+        runner.ANSWER_SUITE_DEFAULTS = original_defaults
 
 
 def _run_answer_item(answer_item: Dict[str, Any]) -> None:

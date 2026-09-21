@@ -8,13 +8,15 @@ Entries are centrally registered in ``config/answer_entries.py``.
 """
 
 import os
+import re
+from pathlib import Path
 from typing import Any, Dict, List
 
 import pytest
 
 from api_object.chat_api import ChatAPI
 from common import answer_runner as runner
-from config.answer_entries import ANSWER_ENTRIES, REGRESSION_ENTRY
+from config.answer_entries import ANSWER_ENTRIES, ENTRY_SUITE_DEFAULTS, REGRESSION_ENTRY
 
 
 def _selected_entry() -> str:
@@ -30,11 +32,14 @@ def _answer_entry_items() -> List[Any]:
     """Load pytest params for the selected entry."""
     entry = _selected_entry()
     original = runner.ANSWER_DATA_FILES
+    original_defaults = runner.ANSWER_SUITE_DEFAULTS
     runner.ANSWER_DATA_FILES = ANSWER_ENTRIES[entry]
+    runner.ANSWER_SUITE_DEFAULTS = ENTRY_SUITE_DEFAULTS[entry]
     try:
         return runner._answer_items()
     finally:
         runner.ANSWER_DATA_FILES = original
+        runner.ANSWER_SUITE_DEFAULTS = original_defaults
 
 
 def _run_answer_item(answer_item: Dict[str, Any]) -> None:
@@ -61,9 +66,12 @@ def test_answer_yaml(answer_item: Dict[str, Any]) -> None:
 from common.answer_runner import (
     _assert_quality_record,
     _assert_scene_hit,
+    _load_suite_cases,
+    _resolve_case_files,
     _run_answer_case,
     _scene_hit_required,
 )
+from config.project_env import resolve_suite_target_env
 
 
 class _Response:
@@ -340,6 +348,94 @@ def test_scene_hit_can_be_disabled(override: str) -> None:
     expected = {"require_scene_hit": False} if override == "turn" else {}
 
     assert not _scene_hit_required(suite, case, expected)
+
+
+_FILTER_SUITE = """suite:
+  name: filter_demo
+cases:
+  - name: keep_01
+    turns:
+      - question: a
+  - name: drop_01
+    turns:
+      - question: b
+  - name: keep_02
+    turns:
+      - question: c
+"""
+
+
+def _write_filter_suite(tmp_path: Path) -> Path:
+    data_file = tmp_path / "filter_cases.yaml"
+    data_file.write_text(_FILTER_SUITE, encoding="utf-8")
+    return data_file
+
+
+def test_case_names_filter_keeps_only_matching_cases(tmp_path: Path) -> None:
+    suite = _load_suite_cases(_write_filter_suite(tmp_path), re.compile(r"^keep_"))
+
+    assert [case["name"] for case in suite["cases"]] == ["filter_cases::keep_01", "filter_cases::keep_02"]
+    assert suite["case_pattern"] == "^keep_"
+
+
+def test_case_names_filter_without_match_raises(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="case_names 没匹配到任何用例"):
+        _load_suite_cases(_write_filter_suite(tmp_path), re.compile(r"^nope_"))
+
+
+def test_entry_suite_defaults_can_disable_scene_hit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """入口默认项能关掉场景断言（回归入口用），YAML 里显式写了则以 YAML 为准。"""
+    data_file = _write_filter_suite(tmp_path)
+
+    monkeypatch.setattr(runner, "ANSWER_SUITE_DEFAULTS", {"require_scene_hit": False})
+    assert runner._load_suite_cases(data_file)["require_scene_hit"] is False
+
+    data_file.write_text(_FILTER_SUITE.replace("cases:", "  require_scene_hit: true\ncases:"), encoding="utf-8")
+    assert runner._load_suite_cases(data_file)["require_scene_hit"] is True
+
+
+def test_entry_suite_defaults_reject_unknown_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner, "ANSWER_SUITE_DEFAULTS", {"require_scenehit": False})
+
+    with pytest.raises(ValueError, match="unsupported entry suite default"):
+        runner._load_suite_cases(_write_filter_suite(tmp_path))
+
+
+def test_resolve_case_files_accepts_dict_entry() -> None:
+    resolved = _resolve_case_files(
+        [{"path": "data/answer/regression/scene_multiturn_cases.yaml", "case_names": r"^scene_001_"}]
+    )
+
+    assert len(resolved) == 1
+    path, pattern = resolved[0]
+    assert path.name == "scene_multiturn_cases.yaml"
+    assert pattern is not None and pattern.pattern == "^scene_001_"
+
+
+def test_target_env_falls_back_to_dev_not_dotenv_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """YAML 没写 target_env 时兜底 dev，不受 .env 里 ENV=console 的影响。"""
+    monkeypatch.setenv("ENV", "console")
+    monkeypatch.delenv("RUN_TARGET_ENV", raising=False)
+
+    assert resolve_suite_target_env({"name": "no-target-env"}) == "dev"
+
+
+def test_target_env_uses_command_line_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """run_tests.py --env 指定的环境（RUN_TARGET_ENV）仍然生效。"""
+    monkeypatch.setenv("ENV", "console")
+    monkeypatch.setenv("RUN_TARGET_ENV", "console")
+
+    assert resolve_suite_target_env({"name": "no-target-env"}) == "console"
+
+
+def test_target_env_from_yaml_wins(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RUN_TARGET_ENV", "console")
+
+    assert resolve_suite_target_env({"target_env": "dev"}) == "dev"
+
+
+def test_prod_target_env_is_normalized_to_console() -> None:
+    assert resolve_suite_target_env({"target_env": "prod"}) == "console"
 
 
 def test_transport_error_fails_when_business_assertions_are_disabled() -> None:

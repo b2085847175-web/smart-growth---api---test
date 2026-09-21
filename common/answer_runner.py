@@ -80,6 +80,13 @@ ANSWER_DATA_FILES = [
 
 
 
+# 由入口测试文件按当前入口设置，作为该入口所有 suite 的默认覆盖项（YAML 里写了则以 YAML 为准）。
+# 例：回归入口设 {"require_scene_hit": False}，表示"接口成功就算通过"，不看场景命中。
+ANSWER_SUITE_DEFAULTS: Dict[str, Any] = {}
+
+_ALLOWED_SUITE_DEFAULTS = {"require_scene_hit"}
+
+
 DEFAULT_SUITE_OPTIONS: Dict[str, Any] = {
 
     "name": "",
@@ -258,17 +265,38 @@ def _runtime_username(suite_name: str, case_name: str, run_index: Optional[int] 
 
 
 
-def _resolve_case_files(raw_files: Iterable[str]) -> List[Path]:
+def _resolve_case_files(raw_files: Iterable[Any]) -> List[Tuple[Path, Optional[re.Pattern]]]:
 
-    resolved: List[Path] = []
+    """把入口列表解析成 (YAML 路径, 用例名正则) 列表。
+
+    入口列表的一项支持三种写法：
+    - 字符串路径：整个文件都跑；
+    - 目录：展开成目录下全部 YAML（按文件名排序）；
+    - dict：{"path": ..., "case_names": "<正则>"}，只跑文件名匹配该正则的用例
+      （正则匹配 YAML 里的原始 case name）。
+    """
+
+    resolved: List[Tuple[Path, Optional[re.Pattern]]] = []
 
     for item in raw_files:
 
-        raw = str(item or "").strip()
+        if isinstance(item, dict):
+
+            raw = str(item.get("path", "")).strip()
+
+            raw_filter = str(item.get("case_names", "")).strip()
+
+        else:
+
+            raw = str(item or "").strip()
+
+            raw_filter = ""
 
         if not raw:
 
             continue
+
+        case_pattern = re.compile(raw_filter) if raw_filter else None
 
         path = Path(raw)
 
@@ -286,7 +314,7 @@ def _resolve_case_files(raw_files: Iterable[str]) -> List[Path]:
 
                 raise FileNotFoundError(f"answer suite directory contains no YAML: {path}")
 
-            resolved.extend(matches)
+            resolved.extend((match, case_pattern) for match in matches)
 
             continue
 
@@ -294,13 +322,13 @@ def _resolve_case_files(raw_files: Iterable[str]) -> List[Path]:
 
             matches = sorted(path.parent.glob(path.name))
 
-            resolved.extend(match for match in matches if match.is_file())
+            resolved.extend((match, case_pattern) for match in matches if match.is_file())
 
             continue
 
-        resolved.append(path)
+        resolved.append((path, case_pattern))
 
-    missing = [str(path) for path in resolved if not path.exists()]
+    missing = [str(path) for path, _ in resolved if not path.exists()]
 
     if missing:
 
@@ -324,6 +352,19 @@ def _selected_suite_names() -> List[str]:
 
     ]
 
+
+
+
+
+def _entry_suite_defaults() -> Dict[str, Any]:
+
+    unknown = sorted(set(ANSWER_SUITE_DEFAULTS) - _ALLOWED_SUITE_DEFAULTS)
+
+    if unknown:
+
+        raise ValueError(f"unsupported entry suite default(s): {unknown}; allowed: {sorted(_ALLOWED_SUITE_DEFAULTS)}")
+
+    return dict(ANSWER_SUITE_DEFAULTS)
 
 
 
@@ -388,11 +429,12 @@ def _normalize_suite_options(data_path: Path, raw_suite: Dict[str, Any]) -> Dict
 
 
 
-def _load_suite_cases(data_path: Path) -> Dict[str, Any]:
+def _load_suite_cases(data_path: Path, case_pattern: Optional[re.Pattern] = None) -> Dict[str, Any]:
 
     suite_data = _read_yaml(data_path)
 
-    options = _normalize_suite_options(data_path, suite_data.get("suite") or {})
+    # 优先级：入口默认 < YAML 的 suite 段 < 内置默认值。
+    options = _normalize_suite_options(data_path, {**_entry_suite_defaults(), **(suite_data.get("suite") or {})})
 
     cases: List[Dict[str, Any]] = []
 
@@ -412,17 +454,34 @@ def _load_suite_cases(data_path: Path) -> Dict[str, Any]:
 
             raw_name = str(case_copy.get("name", "")).strip() or f"case_{index}"
 
+            # case_names 正则过滤的是 YAML 里的原始 case name，方便入口只跑核心用例。
+            if case_pattern is not None and not case_pattern.search(raw_name):
+
+                continue
+
             case_copy["name"] = f"{data_path.stem}::{raw_name}"
 
             case_copy["_suite_file"] = str(data_path)
 
             cases.append(case_copy)
 
+    if case_pattern is not None and not cases:
+
+        raise ValueError(
+
+            f"[{options['suite_name']}] case_names 没匹配到任何用例: "
+
+            f"{case_pattern.pattern} ({data_path})"
+
+        )
+
     return {
 
         **options,
 
-        "target_env": resolve_effective_env(target_env or os.getenv("ENV", "dev")),
+        "case_pattern": case_pattern.pattern if case_pattern else "",
+
+        "target_env": resolve_effective_env(target_env),
 
         "case_files": [str(data_path)],
 
@@ -440,7 +499,7 @@ def _load_answer_suites() -> List[Dict[str, Any]]:
 
     selected_names = _selected_suite_names()
 
-    suites = [_load_suite_cases(path) for path in data_files]
+    suites = [_load_suite_cases(path, case_pattern) for path, case_pattern in data_files]
 
     if not selected_names:
 

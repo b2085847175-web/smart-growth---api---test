@@ -2,7 +2,7 @@
 from typing import Any, Dict
 
 import yaml
-from config.project_env import get_explicit_api_base_url, reload_project_env, resolve_effective_env
+from config.project_env import get_explicit_api_base_url, reload_project_env, resolve_run_target_env
 
 
 reload_project_env()
@@ -17,7 +17,9 @@ class Settings:
 
     def load_config(self) -> None:
         reload_project_env()
-        env = resolve_effective_env(os.getenv("ENV", "dev"))
+        # 默认客户端的环境：只看 --env 显式指定的 RUN_TARGET_ENV，兜底 dev。
+        # 不再读 .env 的 ENV（本地是 console），否则没指定环境时会静默走正式环境。
+        env = resolve_run_target_env()
         config_path = os.path.join(os.path.dirname(__file__), "env.yaml")
 
         with open(config_path, "r", encoding="utf-8") as file:

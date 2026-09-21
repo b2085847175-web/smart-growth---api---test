@@ -15,6 +15,10 @@
 
 `core/` 和 `data/scheduled/` 已经不再作为基础包强制执行。
 
+入口列表（`config/answer_entries.py`）支持 `{"path": ..., "case_names": "<正则>"}` 写法，
+让某个入口只跑文件里的核心用例（回归入口就用它把 `scene_multiturn` 从 936 条砍到 254 条），
+文件本身不用拆。正则匹配的是 YAML 里的原始 `case.name`。
+
 ## 新增用例
 
 1. 先选择目录：
@@ -83,6 +87,8 @@ cases:
 `ANSWER_QUALITY_SCENE ... scenes=[...]`。
 
 - 整个 suite 不要这条断言：`require_scene_hit: false`。
+- 整个入口不要这条断言：`config/answer_entries.py` 的 `ENTRY_SUITE_DEFAULTS`
+  （daily / regression 已默认关掉，只看接口是否成功；`all` 保持开启）。
 - 单条用例确实不该命中场景（例如问的是质检点规则本身）：在 case 顶层写
   `require_scene_hit: false`，只想放过某一轮就写在那一轮的 `expect` 下。
 - 这条只判"有没有命中"，要判"命中哪个场景"仍用 `expect.scene`。

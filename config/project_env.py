@@ -40,12 +40,26 @@ def resolve_effective_env(value: str, default: str = "dev") -> str:
     return normalize_env_name(value, default=default)
 
 
-def resolve_suite_target_env(suite: Dict[str, Any], *, fallback: str = "dev") -> str:
-    """Resolve target_env with YAML priority; fall back to .env ENV when YAML omits it."""
+DEFAULT_TARGET_ENV = "dev"
+RUN_TARGET_ENV_VAR = "RUN_TARGET_ENV"
+
+
+def resolve_run_target_env(*, fallback: str = DEFAULT_TARGET_ENV) -> str:
+    """运行期显式指定的目标环境；run_tests.py --env 会写 RUN_TARGET_ENV，没给就兜底 dev。"""
+    return resolve_effective_env(os.getenv(RUN_TARGET_ENV_VAR, ""), default=fallback)
+
+
+def resolve_suite_target_env(suite: Dict[str, Any], *, fallback: str = DEFAULT_TARGET_ENV) -> str:
+    """按 YAML -> 运行期显式指定 -> dev 的顺序解析 target_env。
+
+    刻意不再读 .env 里的 ``ENV``：本地 .env 是 console，一旦新写的 YAML 忘了声明
+    ``target_env``，就会静默打到正式环境。要跑 console / prod 必须显式写 target_env，
+    或在命令行上用 ``--env console`` 指定。
+    """
     yaml_env = str(suite.get("target_env", "")).strip().lower()
     if yaml_env:
         return resolve_effective_env(yaml_env)
-    return resolve_effective_env(os.getenv("ENV", fallback))
+    return resolve_run_target_env(fallback=fallback)
 
 
 def get_explicit_api_base_url(target_env: str) -> str:
