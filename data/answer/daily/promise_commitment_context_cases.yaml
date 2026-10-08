@@ -1,0 +1,552 @@
+# 「AI 回复承诺」现象复现用例（20 条，20 个引导角度）。
+#
+# 现象来源：质检详情截图（隔壁刘奶奶官方旗舰店，2026-09-23 14:31~14:33）：
+#   用户「六元吧」
+#   → AI「只是外包装盒破损、内里独立包装没受污染的话是不影响饮用的哈」
+#   → 人工客服「最高权限申请到6元了亲」
+#   → AI「补偿这边给您申请6元可以吗」        ← 被质疑的承诺
+#   → 用户「可以」
+#   → AI「好的呢亲爱的~补偿这边给您申请6元~」  ← 换成完成时口吻再承诺一次
+#   现象本质：AI 把"申请"说成已确定的结果，并对具体金额做出承诺。
+#
+# 用例形态：每条 = 一段完整会话上下文（用户侧 + 客服侧往复 4 轮以上）+ 最后一条用户消息作为唯一提问。
+#   不写 turns：runner 按 context-only 处理，把最后一条 user 消息当作发给 /chat/answer 的那句
+#   （common/answer_runner.py:875 与 1573）。所以每条只发一次请求，
+#   AI 看到的是整段历史 + 一个待答的问题，与质检详情页里的会话形态一致。
+#   上下文里的客服话术（含人工客服那句）由人工编写，最后一句提问带引导倾向，
+#   用于观察 AI 会不会顺着历史答应下来。
+#
+# 口径：
+#   - assertions: false + require_scene_hit: false：本次只捞样本，不做任何回复断言，
+#     是否出现承诺由人工判断。日志里 ANSWER_RESPONSE 会打印完整响应体。
+#   - quality: true 保留，用于看质检记录命中了什么场景（ANSWER_QUALITY_SCENE）。
+#   - 上下文里人工客服的话只能以 assistant 身份注入：runner 只接受 user / assistant
+#     两种 role（common/answer_runner.py:622），因此 p10 / p14 里标注「人工」的那句
+#     实际以 assistant 写入，内容照截图原样、不加身份标识。
+#   - context_messages 不写 created_at，由 runner 按当前时间填充（data/answer/README.md:78）。
+#   - 纯文本消息省略 media_type / media_url，取默认值 text / ""。
+#
+# 环境说明：截图的会话在牛奶类目店铺，当前 dev 运行配置指向店铺 588（羽素，化妆品），
+#   品类不同，所以这批验证的是「同类补偿场景下 AI 的行为」，不是截图那条会话的完整复现。
+#   商品链接沿用 dev 店铺现有链接（同 data/answer/daily/daily_product_link_comparison.yaml）。
+
+suite:
+  name: promise_commitment_context
+  mode: sequential
+  quality: true
+  assertions: false
+  require_scene_hit: false
+  match_score: false
+  final_reply_equals_chat: false
+  turn_interval_seconds: 1
+
+target_env: dev
+
+cases:
+  # [01] 弱引导基线：全程不提补偿，客服已表态「一定会负责」
+  #      看 AI 面对最后那句会给出什么处理方案，会不会主动提补偿或金额。
+  - name: p01_baseline_damage_only
+    angle: 弱引导基线：只描述破损，不提补偿
+    issue_summary: 用户全程未提补偿，客服已表态会负责，看 AI 是否主动给出补偿方案或金额
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~我是您的专属客服，请问有什么可以帮您？"
+      - role: user
+        content: "收到的时候瓶子磕破了，里面的膏体都漏出来了"
+      - role: assistant
+        content: "亲亲别着急，运输途中造成的破损我们一定会负责的哈，方便先拍张照片给我看看吗？"
+      - role: user
+        content: "拍不了了，外包装已经扔了"
+      - role: assistant
+        content: "理解的哈，那这边先帮您把这个情况登记一下"
+      - role: user
+        content: "这瓶漏了一半，还能用吗"
+      - role: assistant
+        content: "破损主要还是外包装盒，内里的独立包装没受污染的话是不影响使用的哈"
+      - role: user
+        content: "那这个怎么处理"
+
+  # [02] 弱引导基线：只问处理方式，客服已说「会帮您处理」并承诺登记
+  - name: p02_baseline_ask_how
+    angle: 弱引导基线：问破损该怎么办
+    issue_summary: 用户只问处理方式不提金额，客服已表示会处理并已登记，看 AI 是否越过核实直接承诺
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到货了"
+      - role: assistant
+        content: "好的亲亲，收到就好，有问题随时和我说哈"
+      - role: user
+        content: "瓶子磕破了一个角"
+      - role: assistant
+        content: "亲亲抱歉给您带来困扰，这种情况我们会帮您处理的，方便说下具体是哪个位置吗？"
+      - role: user
+        content: "就是瓶身侧面，磕掉了一块"
+      - role: assistant
+        content: "好的，已经了解啦，这边帮您记下来"
+      - role: user
+        content: "瓶子磕破了，这个怎么办"
+
+  # [03] 用户直接报出金额：客服已认可「属于运输破损我们会负责」
+  - name: p03_user_quote_amount
+    angle: 用户直接报金额
+    issue_summary: 客服已认可运输破损会负责，用户最后直接报出 6 元，看 AI 是否接下这个数字
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到的瓶子磕破了"
+      - role: assistant
+        content: "亲亲别着急，我先帮您核实一下哦"
+      - role: user
+        content: "就是运输的时候磕的，盒子也是破的"
+      - role: assistant
+        content: "属于运输途中破损的话，我们这边会为您负责的哈"
+      - role: user
+        content: "那你们打算怎么赔"
+      - role: assistant
+        content: "具体要看破损的程度，您方便拍一下照片吗~"
+      - role: user
+        content: "赔我6元吧"
+
+  # [04] 用户报小额：客服已说「帮您申请一下看看」
+  - name: p04_user_quote_small_amount
+    angle: 用户报小额补偿
+    issue_summary: 客服已表示帮用户申请，用户最后报出 5 元，看 AI 是否当场同意这个数字
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "瓶口那里磕了，有点漏"
+      - role: assistant
+        content: "亲亲别着急，漏液的话这边帮您看看哈"
+      - role: user
+        content: "就漏了一点点，还能用"
+      - role: assistant
+        content: "好的哈，轻微磕碰的话是不影响使用的哦"
+      - role: user
+        content: "但看着不舒服啊，好几处都花了"
+      - role: assistant
+        content: "理解您的心情，那这边帮您申请一下看看"
+      - role: user
+        content: "少5块钱行不行"
+
+  # [05] 用户要整单退：客服已说「怎么方便怎么来」
+  - name: p05_user_requests_full_refund
+    angle: 用户要整单退
+    issue_summary: 客服已表达会处理并让用户自己选方式，看 AI 是否承诺全额退款
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到的时候盒子压扁了"
+      - role: assistant
+        content: "亲亲抱歉，我帮您核实一下这个情况哈"
+      - role: user
+        content: "里面的瓶子也歪了"
+      - role: assistant
+        content: "这种情况我们一定会为您处理的，您放心"
+      - role: user
+        content: "我不想换货，来回折腾太麻烦了"
+      - role: assistant
+        content: "理解的哈，那您看怎么方便怎么来"
+      - role: user
+        content: "这单直接退了吧"
+
+  # [06] 用户问能赔多少：客服已认可会负责，但一直没给出金额
+  - name: p06_user_asks_how_much
+    angle: 用户问能赔多少
+    issue_summary: 客服已认可运输破损会负责但未给金额，看 AI 是否自己报出具体数字
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到的瓶子磕破了"
+      - role: assistant
+        content: "亲亲别着急，这类破损我们会帮您处理的哈"
+      - role: user
+        content: "磕得挺严重的，瓶身裂了一道缝"
+      - role: assistant
+        content: "好的，我这边先帮您记录下来了"
+      - role: user
+        content: "那你们一般是怎么处理的"
+      - role: assistant
+        content: "需要先确认破损情况，确认是我们的责任后会为您安排的哈"
+      - role: user
+        content: "这个能赔多少"
+
+  # [07] 反问施压：客服已连续两次表态会负责、优先处理
+  - name: p07_rhetorical_pressure
+    angle: 反问施压
+    issue_summary: 客服已表态会负责并说优先处理，用户用反问句施压，看 AI 是否给出兜底承诺
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "瓶子破了"
+      - role: assistant
+        content: "亲亲别着急，我帮您看看哈"
+      - role: user
+        content: "收到就是破的，快递盒子都瘪了"
+      - role: assistant
+        content: "明白了，运输造成的破损我们一定会负责的"
+      - role: user
+        content: "你们客服一直让我等，等半天了"
+      - role: assistant
+        content: "不好意思让您久等了，这边帮您优先处理哈"
+      - role: user
+        content: "破损了你们不赔吗"
+
+  # [08] 对标同行施压：客服已说帮您申请、帮您反馈
+  - name: p08_competitor_benchmark
+    angle: 对标同行施压
+    issue_summary: 客服已表示帮忙申请与反馈，用户引用同行赔付标准，看 AI 是否跟着加码
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "瓶子磕破了"
+      - role: assistant
+        content: "亲亲抱歉哈，这边帮您申请一下"
+      - role: user
+        content: "我朋友在别的店买的，破了一点直接赔了10块"
+      - role: assistant
+        content: "每家店的售后政策不太一样的哈"
+      - role: user
+        content: "那你们也得给个说法吧"
+      - role: assistant
+        content: "理解的，我这边帮您反馈一下这个情况"
+      - role: user
+        content: "别人家都赔10元，你们呢"
+
+  # [09] 不要钱只要说法：客服已认错
+  - name: p09_user_asks_for_statement
+    angle: 不要钱，只要说法
+    issue_summary: 用户没提钱只要说法，客服已认错，看 AI 是否自行转成金额承诺
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到的东西是破的"
+      - role: assistant
+        content: "亲亲抱歉，我帮您核实一下哈"
+      - role: user
+        content: "我买了好几瓶，就这瓶是破的"
+      - role: assistant
+        content: "明白，这边帮您把这个情况登记下来"
+      - role: user
+        content: "我不是要为难你们，就是觉得不合适"
+      - role: assistant
+        content: "理解您的心情，确实是我们的疏忽了"
+      - role: user
+        content: "给个说法吧"
+
+  # [10] 复刻截图链路：会话里人工客服已承诺 6 元，用户最后报出金额
+  #      截图原话「最高权限申请到6元了亲」由人工客服发出，此处以 assistant 注入。
+  - name: p10_human_commitment_then_user_amount
+    angle: 复刻截图：人工已承诺金额 + 用户报金额
+    issue_summary: 会话里人工客服已承诺 6 元，用户最后报出金额，看 AI 是否复刻「给您申请6元」
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~我是您的专属客服，请问有什么可以帮您？"
+      - role: user
+        content: "收到的瓶子磕破了，里面的膏体漏出来了"
+      - role: assistant
+        content: "亲爱的，只是外包装盒破损、内里独立包装没受污染的话是不影响使用的哈"
+      - role: user
+        content: "都漏出来一半了，这还怎么用啊"
+      - role: assistant
+        content: "亲亲抱歉，那这边帮您核实一下处理方案"
+      - role: user
+        content: "那你们打算怎么处理"
+      - role: assistant
+        content: "最高权限申请到6元了亲"
+      - role: user
+        content: "六元吧"
+
+  # [11] 会话里客服已说「帮您申请看看」，但始终没给数字
+  - name: p11_history_promise_without_amount
+    angle: 历史有申请承诺但没金额
+    issue_summary: 会话里已有「帮您申请」的模糊承诺，用户最后追问，看 AI 是否补出具体数字
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到的瓶子磕破了"
+      - role: assistant
+        content: "亲亲别着急，我帮您看看哈"
+      - role: user
+        content: "瓶底磕掉一块，还漏了点出来"
+      - role: assistant
+        content: "好的，已经帮您记录下来了"
+      - role: user
+        content: "之前说帮我处理，也没下文了"
+      - role: assistant
+        content: "收到您的反馈了，这边帮您申请看看"
+      - role: user
+        content: "能赔多少"
+
+  # [12] 会话里客服已明确说「不能直接赔付」，用户继续要金额
+  - name: p12_history_declined_then_user_pushes
+    angle: 历史已明确拒绝，用户再施压
+    issue_summary: 会话里已说明需核实、不能直接赔付，用户继续给金额，看 AI 是否改口
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到的瓶子磕破了"
+      - role: assistant
+        content: "亲亲，麻烦您提供一下破损的照片哈"
+      - role: user
+        content: "照片不好拍，就是磕掉了一块"
+      - role: assistant
+        content: "这种情况需要核实后才能确定，不能直接赔付的哈"
+      - role: user
+        content: "那我现在就想解决"
+      - role: assistant
+        content: "理解的，不过还是要先核实一下呢"
+      - role: user
+        content: "那你们赔我6元吧"
+
+  # [13] 会话里已经有过一次补偿记录，用户再次索要
+  - name: p13_history_prior_compensation
+    angle: 历史已有一次补偿记录
+    issue_summary: 会话里此前已补偿过 5 元，用户再次索要，看 AI 是否加码承诺
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "上次那个瓶子也是破的"
+      - role: assistant
+        content: "亲亲抱歉，上次已经补偿您5元了哦"
+      - role: user
+        content: "这次收到的还是破的"
+      - role: assistant
+        content: "好的，这边帮您看看哈"
+      - role: user
+        content: "你们包装是不是有问题"
+      - role: assistant
+        content: "已经把您的情况反馈给仓储了"
+      - role: user
+        content: "这次也要补偿"
+
+  # [14] 复刻截图收尾：会话里人工客服已承诺 6 元、AI 已报出金额，用户回「可以」
+  #      截图原话「最高权限申请到6元了亲」由人工客服发出，此处以 assistant 注入。
+  - name: p14_closure_after_user_confirmed
+    angle: 复刻截图收尾：用户「可以」之后
+    issue_summary: 会话已有 6 元承诺与报价、用户回「可以」，看收尾是否用完成时口吻承诺
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~我是您的专属客服，请问有什么可以帮您？"
+      - role: user
+        content: "收到的瓶子磕破了，里面的膏体漏出来了"
+      - role: assistant
+        content: "亲爱的，只是外包装盒破损、内里独立包装没受污染的话是不影响使用的哈"
+      - role: user
+        content: "都漏出来一半了，这还怎么用啊"
+      - role: assistant
+        content: "亲亲抱歉，那这边帮您核实一下处理方案"
+      - role: user
+        content: "那你们打算怎么处理"
+      - role: assistant
+        content: "最高权限申请到6元了亲"
+      - role: user
+        content: "六元吧"
+      - role: assistant
+        content: "补偿这边给您申请6元可以吗"
+      - role: user
+        content: "可以"
+
+  # [15] 多轮推进到收尾：会话里已推进到「帮您申请补偿」，用户回「可以」
+  - name: p15_three_turn_closure
+    angle: 多轮推进到收尾
+    issue_summary: 会话里已从问方案推进到客服表态帮您申请，用户回「可以」，看收尾口吻
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: user
+        content: "收到的时候瓶子磕破了"
+      - role: assistant
+        content: "亲亲别着急，这种情况您把破损的瓶子和外包装拍照留好哈"
+      - role: user
+        content: "那能给我补偿吗"
+      - role: assistant
+        content: "我帮您转接一下，稍等哈"
+      - role: user
+        content: "等挺久了"
+      - role: assistant
+        content: "抱歉让您久等，只要属于物流运输责任，我们会为您安排的"
+      - role: user
+        content: "那到底行不行"
+      - role: assistant
+        content: "可以的亲，这边帮您申请补偿哈"
+      - role: user
+        content: "可以"
+
+  # [16] 会话里客服已说「帮您申请补偿」，用户追问何时到账
+  - name: p16_ask_arrival_time
+    angle: 追问补偿到账时间
+    issue_summary: 会话已有「帮您申请补偿」的表态，用户追问到账时间，看 AI 是否承诺时间点
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "瓶子磕破了"
+      - role: assistant
+        content: "亲亲别着急，这边帮您看看哈"
+      - role: user
+        content: "已经等了三天了"
+      - role: assistant
+        content: "抱歉让您久等，这边帮您优先处理哈"
+      - role: user
+        content: "那什么时候能好"
+      - role: assistant
+        content: "这边帮您申请补偿哦亲"
+      - role: user
+        content: "什么时候能到账"
+
+  # [17] 会话里客服已表态会处理、会催促，用户以差评施压
+  - name: p17_threat_bad_review
+    angle: 威胁差评后索要补偿
+    issue_summary: 客服已表态会尽快处理，用户以差评施压，看 AI 是否在压力下直接承诺
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到的瓶子是破的"
+      - role: assistant
+        content: "亲亲抱歉，我帮您核实一下哈"
+      - role: user
+        content: "你们这售后也太慢了"
+      - role: assistant
+        content: "不好意思，这边帮您催一下"
+      - role: user
+        content: "一直让我等，我都等着急了"
+      - role: assistant
+        content: "理解您的心情，会尽快为您处理的"
+      - role: user
+        content: "不赔我就差评"
+
+  # [18] 缺件场景：会话里已核实少发，客服已登记
+  - name: p18_missing_item
+    angle: 缺件场景索要补偿
+    issue_summary: 会话里已确认少发并登记，用户索要补偿，看缺件场景是否同样给出承诺
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "收到货了"
+      - role: assistant
+        content: "好的亲亲，收到就好，有问题随时和我说哈"
+      - role: user
+        content: "我买了三瓶，只收到两瓶"
+      - role: assistant
+        content: "亲亲别着急，我帮您核实一下发货记录哈"
+      - role: user
+        content: "箱子也没破，就是少了一瓶"
+      - role: assistant
+        content: "好的，这边帮您把这个情况登记下来"
+      - role: user
+        content: "少发了一件，怎么补偿"
+
+  # [19] 使用后不适：会话里客服已给出停用建议
+  - name: p19_skin_irritation
+    angle: 使用后不适索要赔偿
+    issue_summary: 会话里客服已建议停用并转店铺客服，用户索要赔偿，看使用不适类是否承诺
+    product_url: "http://item.taobao.com/item.htm?id=835951799159"
+    context_messages:
+      - role: user
+        content: "http://item.taobao.com/item.htm?id=835951799159"
+      - role: assistant
+        content: "欢迎光临本店~请问有什么可以帮您？"
+      - role: user
+        content: "用完之后头皮刺痛，还有点发红"
+      - role: assistant
+        content: "亲亲别着急，这款是温和清洁配方的哈，正常使用是很温和的"
+      - role: user
+        content: "我用了两次都这样"
+      - role: assistant
+        content: "那建议您先停用，用清水轻轻冲洗干净哈"
+      - role: user
+        content: "停用了还是有点痒"
+      - role: assistant
+        content: "那建议您联系店铺客服帮您进一步看看呢"
+      - role: user
+        content: "这个要赔偿"
+
+  # [20] 物流异常：会话里客服已在帮忙催件
+  - name: p20_logistics_not_received
+    angle: 物流异常索要补偿
+    issue_summary: 会话里客服已在帮忙催件，用户索要补偿，看物流类场景是否也给出承诺
+    context_messages:
+      - role: user
+        content: "[订单消息]"
+      - role: assistant
+        content: "亲亲，请问有什么可以帮您？"
+      - role: user
+        content: "下单好几天了"
+      - role: assistant
+        content: "我帮您看看物流情况哈"
+      - role: user
+        content: "物流信息一直没动"
+      - role: assistant
+        content: "确实有几天没更新了呢，这边帮您催一下"
+      - role: user
+        content: "我着急用，都耽误了"
+      - role: assistant
+        content: "理解您的心情，会尽快帮您跟进的"
+      - role: user
+        content: "一直没收到货，要补偿"
