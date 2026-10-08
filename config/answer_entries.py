@@ -8,12 +8,13 @@
 
 from typing import Any, Dict, List
 
-# 日常执行数据：整个 daily 目录，目录下所有 YAML 都会执行，新增文件不用再回来改这里。
-# 注意：目录里声明了 console / prod 环境的文件也会一起跑（suite 的 target_env 优先于 --env）：
-#   daily_context_follow_up_cases.yaml、received_goods_image_context.yaml、
-#   shop_347_formal_usage_steps.yaml。
+# 日常执行数据：当前只执行上次跑出来"没命中"的场景用例
+# （E:\code\new-test-api - 副本\data\scene\kb_scene_miss_cases.yaml，118 条）。
+# 想跑全量场景数据时，把下面换成 "data/scene"（目录写法会展开目录下全部 YAML：
+#   kb_scene_corpus_cases.yaml 276 条 + kb_scene_example_cases.yaml 1356 条 + 本文件），
+# 或者直接写具体文件路径。注意：suite 的 target_env 优先于命令行的 --env。
 DAILY_FILES: List[str] = [
-    "data/answer/daily/online_feedback_kgpgo_jd_storage_bag.yaml",
+    "data/scene/kb_scene_example_cases.yaml",
 ]
 
 # 回归执行数据；和日常完全分开。规模控制在 500 多条核心用例，方便每天跑完。

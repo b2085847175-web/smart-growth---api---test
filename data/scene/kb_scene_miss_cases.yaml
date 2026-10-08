@@ -1,0 +1,1192 @@
+suite:
+  name: kb_scene_miss
+  mode: sequential
+  quality: true
+  match_score: false
+  final_reply_equals_chat: false
+  turn_interval_seconds: 1
+  quality_retries: 10
+  quality_retry_interval_seconds: 2
+  assertions: true
+target_env: dev
+cases:
+- name: PRODUCT_DIFFERENCES_012_01
+  scene_key: PRODUCT_DIFFERENCES
+  scene_name: 商品对比与差异说明
+  scene_description: 买家对两个或多个商品、版本、款式、型号之间进行比较，咨询它们有什么区别、有什么不同、差异在哪里、该如何区分
+  question_example: 升级版和不升级大小尺寸一样吗
+  turns:
+  - question: 升级版和不升级大小尺寸一样吗
+    expect:
+      scene: 商品对比与差异说明
+  source_case: kb_scene_corpus_cases.yaml::PRODUCT_DIFFERENCES_012_01
+- name: PRODUCT_DIFFERENCES_012_03
+  scene_key: PRODUCT_DIFFERENCES
+  scene_name: 商品对比与差异说明
+  scene_description: 买家对两个或多个商品、版本、款式、型号之间进行比较，咨询它们有什么区别、有什么不同、差异在哪里、该如何区分
+  question_example: 你们家和其他家哪个好
+  turns:
+  - question: 你们家和其他家哪个好
+    expect:
+      scene: 商品对比与差异说明
+  source_case: kb_scene_corpus_cases.yaml::PRODUCT_DIFFERENCES_012_03
+- name: PRODUCT_DIFFERENCES_012_04
+  scene_key: PRODUCT_DIFFERENCES
+  scene_name: 商品对比与差异说明
+  scene_description: 买家对两个或多个商品、版本、款式、型号之间进行比较，咨询它们有什么区别、有什么不同、差异在哪里、该如何区分
+  question_example: 哪个划算一点
+  turns:
+  - question: 哪个划算一点
+    expect:
+      scene: 商品对比与差异说明
+  source_case: kb_scene_corpus_cases.yaml::PRODUCT_DIFFERENCES_012_04
+- name: PRODUCT_DIFFERENCES_012_09
+  scene_key: PRODUCT_DIFFERENCES
+  scene_name: 商品对比与差异说明
+  scene_description: 买家对两个或多个商品、版本、款式、型号之间进行比较，咨询它们有什么区别、有什么不同、差异在哪里、该如何区分
+  question_example: 这三个哪个不用定妆
+  turns:
+  - question: 这三个哪个不用定妆
+    expect:
+      scene: 商品对比与差异说明
+  source_case: kb_scene_corpus_cases.yaml::PRODUCT_DIFFERENCES_012_09
+- name: PRODUCT_PRICE_CHANGE_020_01
+  scene_key: PRODUCT_PRICE_CHANGE
+  scene_name: 价格变动
+  scene_description: 买家咨询同一商品在不同时间的价格变化情况，包括涨价、降价、恢复原价、活动价结束、今天和昨天价格不同等，不包含不同商品、不同规格之间的价格差异，也不包含退差价、保价诉求。
+  question_example: 前两天还便宜点
+  turns:
+  - question: 前两天还便宜点
+    expect:
+      scene: 价格变动
+  source_case: kb_scene_corpus_cases.yaml::PRODUCT_PRICE_CHANGE_020_01
+- name: LOGISTICS_EXCEPTION_042_04
+  scene_key: LOGISTICS_EXCEPTION
+  scene_name: 异常快递解决方法
+  scene_description: 物流异常问题，包括物流不更新、丢件查不到、发错地址、包裹异常、物流停滞
+  question_example: 寄了这么久还没到
+  turns:
+  - question: 寄了这么久还没到
+    expect:
+      scene: 异常快递解决方法
+  source_case: kb_scene_corpus_cases.yaml::LOGISTICS_EXCEPTION_042_04
+- name: ORDER_ADDITION_065_01
+  scene_key: ORDER_ADDITION
+  scene_name: 订单加单与合并
+  scene_description: 加单合并问题，包括订单加单、补拍商品、合并订单、追加购买、加一件货、订单加货
+  question_example: 洗面奶一起发过来
+  turns:
+  - question: 洗面奶一起发过来
+    expect:
+      scene: 订单加单与合并
+  source_case: kb_scene_corpus_cases.yaml::ORDER_ADDITION_065_01
+- name: ORDER_REMARK_072_02
+  scene_key: ORDER_REMARK
+  scene_name: 订单备注问题
+  scene_description: 订单备注相关问题，包括添加备注、修改备注、备注说明、特殊要求填写、忘记备注、备注内容变更，备注赠品，备注规格等
+  question_example: 不要洗面奶可以吗
+  turns:
+  - question: 不要洗面奶可以吗
+    expect:
+      scene: 订单备注问题
+  source_case: kb_scene_corpus_cases.yaml::ORDER_REMARK_072_02
+- name: CHAT_ASK_HOW_TO_HANDLE_080_01
+  scene_key: CHAT_ASK_HOW_TO_HANDLE
+  scene_name: 询问如何处理
+  scene_description: ''
+  question_example: 为什么用起来会搓泥
+  turns:
+  - question: 为什么用起来会搓泥
+    expect:
+      scene: 询问如何处理
+  source_case: kb_scene_corpus_cases.yaml::CHAT_ASK_HOW_TO_HANDLE_080_01
+- name: CHAT_CONFIRM_082_02
+  scene_key: CHAT_CONFIRM
+  scene_name: 表示确认
+  scene_description: ''
+  question_example: 拍了
+  turns:
+  - question: 拍了
+    expect:
+      scene: 表示确认
+  source_case: kb_scene_corpus_cases.yaml::CHAT_CONFIRM_082_02
+- name: AS_REFUND_PROCESS_127_02
+  scene_key: AS_REFUND_PROCESS
+  scene_name: 咨询退款退货流程
+  scene_description: 用户询问如何申请退款、退货退款怎么操作、退款申请如何填写、及退货退款的相关流程。
+  question_example: 那我退掉
+  turns:
+  - question: 那我退掉
+    expect:
+      scene: 咨询退款退货流程
+  source_case: kb_scene_corpus_cases.yaml::AS_REFUND_PROCESS_127_02
+- name: PI_PRODUCT_RECOMMEND_128_03
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 洗发水链接
+  turns:
+  - question: 洗发水链接
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_03
+- name: PI_PRODUCT_RECOMMEND_128_09
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有拖把吗
+  turns:
+  - question: 有拖把吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_09
+- name: PI_PRODUCT_RECOMMEND_128_11
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有翻盖款吗
+  turns:
+  - question: 有翻盖款吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_11
+- name: PI_PRODUCT_RECOMMEND_128_12
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 什么尺寸比较合适
+  turns:
+  - question: 什么尺寸比较合适
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_12
+- name: PI_PRODUCT_RECOMMEND_128_13
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有拍立得吗
+  turns:
+  - question: 有拍立得吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_13
+- name: PI_PRODUCT_RECOMMEND_128_14
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 皮肤暗黄用哪个
+  turns:
+  - question: 皮肤暗黄用哪个
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_14
+- name: PI_PRODUCT_RECOMMEND_128_16
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有小号的
+  turns:
+  - question: 有没有小号的
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_16
+- name: PI_PRODUCT_RECOMMEND_128_17
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 吸水性强的是哪款
+  turns:
+  - question: 吸水性强的是哪款
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_17
+- name: PI_PRODUCT_RECOMMEND_128_18
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有防尘罩吗
+  turns:
+  - question: 有防尘罩吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_18
+- name: PI_PRODUCT_RECOMMEND_128_19
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有单独最小的XXS
+  turns:
+  - question: 有没有单独最小的XXS
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_19
+- name: PI_PRODUCT_RECOMMEND_128_20
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 补水精华有哪个
+  turns:
+  - question: 补水精华有哪个
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_20
+- name: PI_PRODUCT_RECOMMEND_128_23
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 炸东西吸油用哪种
+  turns:
+  - question: 炸东西吸油用哪种
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_23
+- name: PI_PRODUCT_RECOMMEND_128_28
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有一次性碗
+  turns:
+  - question: 有没有一次性碗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_28
+- name: PI_PRODUCT_RECOMMEND_128_29
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 这个型号换的配件是哪个
+  turns:
+  - question: 这个型号换的配件是哪个
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_29
+- name: PI_PRODUCT_RECOMMEND_128_30
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有不是壁挂的款式
+  turns:
+  - question: 有没有不是壁挂的款式
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_30
+- name: PI_PRODUCT_RECOMMEND_128_32
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有平撕设计的吗
+  turns:
+  - question: 有平撕设计的吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_32
+- name: PI_PRODUCT_RECOMMEND_128_33
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有手提食品袋
+  turns:
+  - question: 有没有手提食品袋
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_33
+- name: PI_PRODUCT_RECOMMEND_128_35
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 拍哪一个
+  turns:
+  - question: 拍哪一个
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_35
+- name: PI_PRODUCT_RECOMMEND_128_36
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 要拍多少
+  turns:
+  - question: 要拍多少
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_36
+- name: PI_PRODUCT_RECOMMEND_128_37
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有不含滑石粉成分的眼影吗
+  turns:
+  - question: 有不含滑石粉成分的眼影吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_37
+- name: PI_PRODUCT_RECOMMEND_128_40
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有敏感肌可以用的水乳
+  turns:
+  - question: 有没有敏感肌可以用的水乳
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_40
+- name: PI_PRODUCT_RECOMMEND_128_41
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有带美白功效的面霜
+  turns:
+  - question: 有没有带美白功效的面霜
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_41
+- name: PI_PRODUCT_RECOMMEND_128_42
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有海绵少一点的吗
+  turns:
+  - question: 有海绵少一点的吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_42
+- name: PI_PRODUCT_RECOMMEND_128_43
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 敏感肌用哪款
+  turns:
+  - question: 敏感肌用哪款
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_43
+- name: PI_PRODUCT_RECOMMEND_128_44
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有小款的
+  turns:
+  - question: 有没有小款的
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_44
+- name: PI_PRODUCT_RECOMMEND_128_46
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 爱出油用哪个
+  turns:
+  - question: 爱出油用哪个
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_46
+- name: PI_PRODUCT_RECOMMEND_128_47
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有痘痘痘印用哪个好点
+  turns:
+  - question: 有痘痘痘印用哪个好点
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_47
+- name: PI_PRODUCT_RECOMMEND_128_48
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 只买水和面霜
+  turns:
+  - question: 只买水和面霜
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_48
+- name: PI_PRODUCT_RECOMMEND_128_49
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有口红
+  turns:
+  - question: 有没有口红
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_49
+- name: PI_PRODUCT_RECOMMEND_128_51
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有刮水条
+  turns:
+  - question: 有没有刮水条
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_51
+- name: PI_PRODUCT_RECOMMEND_128_52
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有会增加的时间的商品
+  turns:
+  - question: 有没有会增加的时间的商品
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_52
+- name: PI_PRODUCT_RECOMMEND_128_53
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有平底的炒锅
+  turns:
+  - question: 有没有平底的炒锅
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_53
+- name: PI_PRODUCT_RECOMMEND_128_54
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有透明质酸爽肤水吗
+  turns:
+  - question: 有透明质酸爽肤水吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_54
+- name: PI_PRODUCT_RECOMMEND_128_55
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有美白身体乳吗
+  turns:
+  - question: 有美白身体乳吗
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_55
+- name: PI_PRODUCT_RECOMMEND_128_57
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有清洁泥膜
+  turns:
+  - question: 有没有清洁泥膜
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_57
+- name: PI_PRODUCT_RECOMMEND_128_58
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有面膜
+  turns:
+  - question: 有没有面膜
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_58
+- name: PI_PRODUCT_RECOMMEND_128_59
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有发泥
+  turns:
+  - question: 有没有发泥
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_59
+- name: PI_PRODUCT_RECOMMEND_128_60
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 现在有什么私处洗护产品
+  turns:
+  - question: 现在有什么私处洗护产品
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_60
+- name: PI_PRODUCT_RECOMMEND_128_61
+  scene_key: PI_PRODUCT_RECOMMEND
+  scene_name: 商品推荐与选购建议
+  scene_description: 用户希望客服根据使用需求、购买场景或店铺在售商品，推荐合适的商品、帮助判断买哪个更合适，或介绍店铺卖得好的商品。适用于“推荐一下、帮我选、适合我的是哪个、你觉得我买哪个好、你们家卖得好的有哪些”等选购建议类问题，不包含单纯询问商品区别、商品功效、商品质量、价格、库存等客观信息。
+  question_example: 有没有免流量的
+  turns:
+  - question: 有没有免流量的
+    expect:
+      scene: 商品推荐与选购建议
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_RECOMMEND_128_61
+- name: PI_PRODUCT_SPEC_132_01
+  scene_key: PI_PRODUCT_SPEC
+  scene_name: 商品规格
+  scene_description: 买家确认规格、套餐、组合、SKU 里具体包含哪些商品、部件、工具或数量等。
+  question_example: 大号的是哪个
+  turns:
+  - question: 大号的是哪个
+    expect:
+      scene: 商品规格
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_SPEC_132_01
+- name: PI_PRODUCT_SPEC_132_03
+  scene_key: PI_PRODUCT_SPEC
+  scene_name: 商品规格
+  scene_description: 买家确认规格、套餐、组合、SKU 里具体包含哪些商品、部件、工具或数量等。
+  question_example: 这个是窄口的还是宽口的
+  turns:
+  - question: 这个是窄口的还是宽口的
+    expect:
+      scene: 商品规格
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_SPEC_132_03
+- name: PI_PRODUCT_SPEC_132_05
+  scene_key: PI_PRODUCT_SPEC
+  scene_name: 商品规格
+  scene_description: 买家确认规格、套餐、组合、SKU 里具体包含哪些商品、部件、工具或数量等。
+  question_example: 带不带刮板
+  turns:
+  - question: 带不带刮板
+    expect:
+      scene: 商品规格
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_SPEC_132_05
+- name: PI_PRODUCT_SPEC_132_06
+  scene_key: PI_PRODUCT_SPEC
+  scene_name: 商品规格
+  scene_description: 买家确认规格、套餐、组合、SKU 里具体包含哪些商品、部件、工具或数量等。
+  question_example: 有没有中号的
+  turns:
+  - question: 有没有中号的
+    expect:
+      scene: 商品规格
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_SPEC_132_06
+- name: PI_PRODUCT_SPEC_132_07
+  scene_key: PI_PRODUCT_SPEC
+  scene_name: 商品规格
+  scene_description: 买家确认规格、套餐、组合、SKU 里具体包含哪些商品、部件、工具或数量等。
+  question_example: 这款给里面有几个
+  turns:
+  - question: 这款给里面有几个
+    expect:
+      scene: 商品规格
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_SPEC_132_07
+- name: PI_PRODUCT_SPEC_132_10
+  scene_key: PI_PRODUCT_SPEC
+  scene_name: 商品规格
+  scene_description: 买家确认规格、套餐、组合、SKU 里具体包含哪些商品、部件、工具或数量等。
+  question_example: 补水和淡斑的可以拼一下吗
+  turns:
+  - question: 补水和淡斑的可以拼一下吗
+    expect:
+      scene: 商品规格
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_SPEC_132_10
+- name: PI_PRODUCT_SPEC_132_11
+  scene_key: PI_PRODUCT_SPEC
+  scene_name: 商品规格
+  scene_description: 买家确认规格、套餐、组合、SKU 里具体包含哪些商品、部件、工具或数量等。
+  question_example: 有些什么东西
+  turns:
+  - question: 有些什么东西
+    expect:
+      scene: 商品规格
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_SPEC_132_11
+- name: PI_PRODUCT_SPEC_132_13
+  scene_key: PI_PRODUCT_SPEC
+  scene_name: 商品规格
+  scene_description: 买家确认规格、套餐、组合、SKU 里具体包含哪些商品、部件、工具或数量等。
+  question_example: 只有齐胸发和齐肩发的选项
+  turns:
+  - question: 只有齐胸发和齐肩发的选项
+    expect:
+      scene: 商品规格
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_SPEC_132_13
+- name: PI_CAPACITY_NET_CONTENT_QUANTITY_133_02
+  scene_key: PI_CAPACITY_NET_CONTENT_QUANTITY
+  scene_name: 容量/净含量/数量
+  scene_description: 买家咨询商品的容量、净含量、重量、支数、片数、件数等基础规格参数。
+  question_example: 多重
+  turns:
+  - question: 多重
+    expect:
+      scene: 容量/净含量/数量
+  source_case: kb_scene_corpus_cases.yaml::PI_CAPACITY_NET_CONTENT_QUANTITY_133_02
+- name: PI_CAPACITY_NET_CONTENT_QUANTITY_133_03
+  scene_key: PI_CAPACITY_NET_CONTENT_QUANTITY
+  scene_name: 容量/净含量/数量
+  scene_description: 买家咨询商品的容量、净含量、重量、支数、片数、件数等基础规格参数。
+  question_example: 泡脚桶是多大的
+  turns:
+  - question: 泡脚桶是多大的
+    expect:
+      scene: 容量/净含量/数量
+  source_case: kb_scene_corpus_cases.yaml::PI_CAPACITY_NET_CONTENT_QUANTITY_133_03
+- name: PI_FUNCTION_EFFECT_135_01
+  scene_key: PI_FUNCTION_EFFECT
+  scene_name: 功能/功效
+  scene_description: 买家咨询商品本身具备什么功能、作用或功效。
+  question_example: 可以深层补水吗
+  turns:
+  - question: 可以深层补水吗
+    expect:
+      scene: 功能/功效
+  source_case: kb_scene_corpus_cases.yaml::PI_FUNCTION_EFFECT_135_01
+- name: PI_FUNCTION_EFFECT_135_05
+  scene_key: PI_FUNCTION_EFFECT
+  scene_name: 功能/功效
+  scene_description: 买家咨询商品本身具备什么功能、作用或功效。
+  question_example: 控油吗
+  turns:
+  - question: 控油吗
+    expect:
+      scene: 功能/功效
+  source_case: kb_scene_corpus_cases.yaml::PI_FUNCTION_EFFECT_135_05
+- name: PI_FUNCTION_EFFECT_135_06
+  scene_key: PI_FUNCTION_EFFECT
+  scene_name: 功能/功效
+  scene_description: 买家咨询商品本身具备什么功能、作用或功效。
+  question_example: 柔顺吗
+  turns:
+  - question: 柔顺吗
+    expect:
+      scene: 功能/功效
+  source_case: kb_scene_corpus_cases.yaml::PI_FUNCTION_EFFECT_135_06
+- name: PI_FUNCTION_EFFECT_135_08
+  scene_key: PI_FUNCTION_EFFECT
+  scene_name: 功能/功效
+  scene_description: 买家咨询商品本身具备什么功能、作用或功效。
+  question_example: 去污力怎么样
+  turns:
+  - question: 去污力怎么样
+    expect:
+      scene: 功能/功效
+  source_case: kb_scene_corpus_cases.yaml::PI_FUNCTION_EFFECT_135_08
+- name: PI_FUNCTION_EFFECT_135_14
+  scene_key: PI_FUNCTION_EFFECT
+  scene_name: 功能/功效
+  scene_description: 买家咨询商品本身具备什么功能、作用或功效。
+  question_example: 能把泥洗掉吗
+  turns:
+  - question: 能把泥洗掉吗
+    expect:
+      scene: 功能/功效
+  source_case: kb_scene_corpus_cases.yaml::PI_FUNCTION_EFFECT_135_14
+- name: PI_FUNCTION_EFFECT_135_15
+  scene_key: PI_FUNCTION_EFFECT
+  scene_name: 功能/功效
+  scene_description: 买家咨询商品本身具备什么功能、作用或功效。
+  question_example: 对皮肤松弛有用吗
+  turns:
+  - question: 对皮肤松弛有用吗
+    expect:
+      scene: 功能/功效
+  source_case: kb_scene_corpus_cases.yaml::PI_FUNCTION_EFFECT_135_15
+- name: PI_FUNCTION_EFFECT_135_16
+  scene_key: PI_FUNCTION_EFFECT
+  scene_name: 功能/功效
+  scene_description: 买家咨询商品本身具备什么功能、作用或功效。
+  question_example: 能化出图上的效果吗
+  turns:
+  - question: 能化出图上的效果吗
+    expect:
+      scene: 功能/功效
+  source_case: kb_scene_corpus_cases.yaml::PI_FUNCTION_EFFECT_135_16
+- name: PI_FUNCTION_EFFECT_135_19
+  scene_key: PI_FUNCTION_EFFECT
+  scene_name: 功能/功效
+  scene_description: 买家咨询商品本身具备什么功能、作用或功效。
+  question_example: 能瘦多少
+  turns:
+  - question: 能瘦多少
+    expect:
+      scene: 功能/功效
+  source_case: kb_scene_corpus_cases.yaml::PI_FUNCTION_EFFECT_135_19
+- name: PI_USAGE_INSTRUCTION_141_01
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 能不能洗
+  turns:
+  - question: 能不能洗
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_01
+- name: PI_USAGE_INSTRUCTION_141_02
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 染完头能不能洗
+  turns:
+  - question: 染完头能不能洗
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_02
+- name: PI_USAGE_INSTRUCTION_141_03
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 用完能不能洗
+  turns:
+  - question: 用完能不能洗
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_03
+- name: PI_USAGE_INSTRUCTION_141_05
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 怎么把湿纸巾卡住
+  turns:
+  - question: 怎么把湿纸巾卡住
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_05
+- name: PI_USAGE_INSTRUCTION_141_06
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 喷在脸上要用手搓开吗
+  turns:
+  - question: 喷在脸上要用手搓开吗
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_06
+- name: PI_USAGE_INSTRUCTION_141_07
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 头怎么拆下来
+  turns:
+  - question: 头怎么拆下来
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_07
+- name: PI_USAGE_INSTRUCTION_141_08
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 有产品说明吗
+  turns:
+  - question: 有产品说明吗
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_08
+- name: PI_USAGE_INSTRUCTION_141_10
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 拖把怎么打开
+  turns:
+  - question: 拖把怎么打开
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_10
+- name: PI_USAGE_INSTRUCTION_141_11
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 长杆可以当短杆用吗
+  turns:
+  - question: 长杆可以当短杆用吗
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_11
+- name: PI_USAGE_INSTRUCTION_141_12
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 是热的时候用还是凉的时候用
+  turns:
+  - question: 是热的时候用还是凉的时候用
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_12
+- name: PI_USAGE_INSTRUCTION_141_14
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 可以伸缩的吗
+  turns:
+  - question: 可以伸缩的吗
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_14
+- name: PI_USAGE_INSTRUCTION_141_18
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 怎么卡到这里面
+  turns:
+  - question: 怎么卡到这里面
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_18
+- name: PI_USAGE_INSTRUCTION_141_19
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 充电口在哪
+  turns:
+  - question: 充电口在哪
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_19
+- name: PI_USAGE_INSTRUCTION_141_20
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: app名称是什么
+  turns:
+  - question: app名称是什么
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_20
+- name: PI_USAGE_INSTRUCTION_141_21
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 这个怎么看拍的照片
+  turns:
+  - question: 这个怎么看拍的照片
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_21
+- name: PI_USAGE_INSTRUCTION_141_22
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: 需要配奶粉吗
+  turns:
+  - question: 需要配奶粉吗
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_22
+- name: PI_USAGE_INSTRUCTION_141_24
+  scene_key: PI_USAGE_INSTRUCTION
+  scene_name: 使用说明
+  scene_description: 买家咨询商品怎么用、怎么操作、步骤是什么、说明书相关
+  question_example: app发我一下
+  turns:
+  - question: app发我一下
+    expect:
+      scene: 使用说明
+  source_case: kb_scene_corpus_cases.yaml::PI_USAGE_INSTRUCTION_141_24
+- name: PI_SUITABLE_BODY_PART_152_04
+  scene_key: PI_SUITABLE_BODY_PART
+  scene_name: 适用部位
+  scene_description: 买家咨询商品适用于身体哪个部位，如面部、眼周、唇部、头皮、身体等。
+  question_example: 私处能用吗
+  turns:
+  - question: 私处能用吗
+    expect:
+      scene: 适用部位
+  source_case: kb_scene_corpus_cases.yaml::PI_SUITABLE_BODY_PART_152_04
+- name: PI_INGREDIENT_LIST_155_01
+  scene_key: PI_INGREDIENT_LIST
+  scene_name: 成分表
+  scene_description: 买家索要完整成分表、配方表、配料表、原料清单，或咨询商品是否含有某种具体成分。
+  question_example: 是什么浓度的
+  turns:
+  - question: 是什么浓度的
+    expect:
+      scene: 成分表
+  source_case: kb_scene_corpus_cases.yaml::PI_INGREDIENT_LIST_155_01
+- name: PI_INGREDIENT_LIST_155_02
+  scene_key: PI_INGREDIENT_LIST
+  scene_name: 成分表
+  scene_description: 买家索要完整成分表、配方表、配料表、原料清单，或咨询商品是否含有某种具体成分。
+  question_example: 汞含量有没有超标
+  turns:
+  - question: 汞含量有没有超标
+    expect:
+      scene: 成分表
+  source_case: kb_scene_corpus_cases.yaml::PI_INGREDIENT_LIST_155_02
+- name: PI_INGREDIENT_LIST_155_03
+  scene_key: PI_INGREDIENT_LIST
+  scene_name: 成分表
+  scene_description: 买家索要完整成分表、配方表、配料表、原料清单，或咨询商品是否含有某种具体成分。
+  question_example: 有没有超汞
+  turns:
+  - question: 有没有超汞
+    expect:
+      scene: 成分表
+  source_case: kb_scene_corpus_cases.yaml::PI_INGREDIENT_LIST_155_03
+- name: PI_INGREDIENT_LIST_155_06
+  scene_key: PI_INGREDIENT_LIST
+  scene_name: 成分表
+  scene_description: 买家索要完整成分表、配方表、配料表、原料清单，或咨询商品是否含有某种具体成分。
+  question_example: 含不含皂基
+  turns:
+  - question: 含不含皂基
+    expect:
+      scene: 成分表
+  source_case: kb_scene_corpus_cases.yaml::PI_INGREDIENT_LIST_155_06
+- name: PI_SCENT_156_02
+  scene_key: PI_SCENT
+  scene_name: 气味/味道
+  scene_description: 买家咨询商品有没有味道、是什么味道、属于什么香型或气味风格。
+  question_example: 香味浓吗
+  turns:
+  - question: 香味浓吗
+    expect:
+      scene: 气味/味道
+  source_case: kb_scene_corpus_cases.yaml::PI_SCENT_156_02
+- name: PI_CLEANING_EASE_172_02
+  scene_key: PI_CLEANING_EASE
+  scene_name: 清洗难易
+  scene_description: 买家咨询商品是否容易洗净、是否好清洁、冲洗是否方便、清洗后是否容易残留。
+  question_example: 要冲很久吗
+  turns:
+  - question: 要冲很久吗
+    expect:
+      scene: 清洗难易
+  source_case: kb_scene_corpus_cases.yaml::PI_CLEANING_EASE_172_02
+- name: PI_STORAGE_METHOD_207_01
+  scene_key: PI_STORAGE_METHOD
+  scene_name: 储存方式
+  scene_description: 买家咨询商品应如何保存、存放条件是什么，包括是否需要冷藏、冷冻、避光、密封、阴凉干燥保存、常温保存、开封后如何存放等。
+  question_example: 要避光吗
+  turns:
+  - question: 要避光吗
+    expect:
+      scene: 储存方式
+  source_case: kb_scene_corpus_cases.yaml::PI_STORAGE_METHOD_207_01
+- name: PI_PRODUCT_DIMENSION_219_04
+  scene_key: PI_PRODUCT_DIMENSION
+  scene_name: 商品尺寸
+  scene_description: 买家咨询商品长宽高、体积大小。
+  question_example: 直径多少
+  turns:
+  - question: 直径多少
+    expect:
+      scene: 商品尺寸
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_DIMENSION_219_04
+- name: PI_PRODUCT_DIMENSION_219_05
+  scene_key: PI_PRODUCT_DIMENSION
+  scene_name: 商品尺寸
+  scene_description: 买家咨询商品长宽高、体积大小。
+  question_example: 口径是多少
+  turns:
+  - question: 口径是多少
+    expect:
+      scene: 商品尺寸
+  source_case: kb_scene_corpus_cases.yaml::PI_PRODUCT_DIMENSION_219_05
+- name: DAMAGED_SPOILED_HANDLING_008_07
+  scene_key: DAMAGED_SPOILED_HANDLING
+  scene_name: 破损变质处理方案
+  scene_description: 商品破损变质问题，包括坏了包赔、商品损坏、商品变质、毛刺黑斑、断裂发臭、发霉长毛
+  question_example: 这能赔吗
+  turns:
+  - question: 这能赔吗
+    expect:
+      scene: 破损变质处理方案
+  source_case: kb_scene_example_cases.yaml::DAMAGED_SPOILED_HANDLING_008_07
+- name: PRODUCT_DOUBTS_013_06
+  scene_key: PRODUCT_DOUBTS
+  scene_name: 对商品的疑问
+  scene_description: 商品疑虑问题，包括负面评价、差评质疑、是否好用、买家秀
+  question_example: 评价不好呀
+  turns:
+  - question: 评价不好呀
+    expect:
+      scene: 对商品的疑问
+  source_case: kb_scene_example_cases.yaml::PRODUCT_DOUBTS_013_06
+- name: PRODUCT_PRICE_CHANGE_020_02
+  scene_key: PRODUCT_PRICE_CHANGE
+  scene_name: 价格变动
+  scene_description: 买家咨询同一商品在不同时间的价格变化情况，包括涨价、降价、恢复原价、活动价结束、今天和昨天价格不同等，不包含不同商品、不同规格之间的价格差异，也不包含退差价、保价诉求。
+  question_example: 怎么又降价了
+  turns:
+  - question: 怎么又降价了
+    expect:
+      scene: 价格变动
+  source_case: kb_scene_example_cases.yaml::PRODUCT_PRICE_CHANGE_020_02
+- name: PRODUCT_PRICE_CHANGE_020_03
+  scene_key: PRODUCT_PRICE_CHANGE
+  scene_name: 价格变动
+  scene_description: 买家咨询同一商品在不同时间的价格变化情况，包括涨价、降价、恢复原价、活动价结束、今天和昨天价格不同等，不包含不同商品、不同规格之间的价格差异，也不包含退差价、保价诉求。
+  question_example: 昨天不是这个价格
+  turns:
+  - question: 昨天不是这个价格
+    expect:
+      scene: 价格变动
+  source_case: kb_scene_example_cases.yaml::PRODUCT_PRICE_CHANGE_020_03
+- name: SHOPPING_VOUCHER_029_01
+  scene_key: SHOPPING_VOUCHER
+  scene_name: 购物券相关
+  scene_description: 购物券问题，包括购物券领取、购物券使用、购物券退款、购物券未收到、购物券过期
+  question_example: 购物券在哪领
+  turns:
+  - question: 购物券在哪领
+    expect:
+      scene: 购物券相关
+  source_case: kb_scene_example_cases.yaml::SHOPPING_VOUCHER_029_01
+- name: SHOPPING_VOUCHER_029_03
+  scene_key: SHOPPING_VOUCHER
+  scene_name: 购物券相关
+  scene_description: 购物券问题，包括购物券领取、购物券使用、购物券退款、购物券未收到、购物券过期
+  question_example: 有购物券吗
+  turns:
+  - question: 有购物券吗
+    expect:
+      scene: 购物券相关
+  source_case: kb_scene_example_cases.yaml::SHOPPING_VOUCHER_029_03
+- name: TRIAL_PACK_RULES_037_08
+  scene_key: TRIAL_PACK_RULES
+  scene_name: 试用装规则说明
+  scene_description: 试用装问题，包括小样试用、试用装领取、试用装免费、试用装数量、试用装链接、试用装型号
+  question_example: 拍下送小样吗
+  turns:
+  - question: 拍下送小样吗
+    expect:
+      scene: 试用装规则说明
+  source_case: kb_scene_example_cases.yaml::TRIAL_PACK_RULES_037_08
+- name: EMPTY_PACKAGE_045_03
+  scene_key: EMPTY_PACKAGE
+  scene_name: 空包/少件补发政策
+  scene_description: 空包少件问题，包括收到空包、收到少件、虚假发货、补发重发、发错货、缺货、数量不对、补发物流等售后补发诉求
+  question_example: 发错货了
+  turns:
+  - question: 发错货了
+    expect:
+      scene: 空包/少件补发政策
+  source_case: kb_scene_example_cases.yaml::EMPTY_PACKAGE_045_03
+- name: DELIVERY_RECEIPT_046_07
+  scene_key: DELIVERY_RECEIPT
+  scene_name: 派送/收货/送货问题
+  scene_description: 收货派送问题，包括送货上门、延长收货、自动确认收货、取件码、送上楼、派送时间
+  question_example: 能放到菜鸟驿站吗
+  turns:
+  - question: 能放到菜鸟驿站吗
+    expect:
+      scene: 派送/收货/送货问题
+  source_case: kb_scene_example_cases.yaml::DELIVERY_RECEIPT_046_07
+- name: ORDER_RESTRICTIONS_059_09
+  scene_key: ORDER_RESTRICTIONS
+  scene_name: 下单条件与限制
+  scene_description: 下单限制问题，包括无法下单、限购、购买限制、分开购买、什么时候能下单、为什么不能下单
+  question_example: 什么时候能买
+  turns:
+  - question: 什么时候能买
+    expect:
+      scene: 下单条件与限制
+  source_case: kb_scene_example_cases.yaml::ORDER_RESTRICTIONS_059_09
+- name: HUA_BEI_PAYMENT_062_05
+  scene_key: HUA_BEI_PAYMENT
+  scene_name: 花呗支付与还款
+  scene_description: 花呗问题，包括花呗分期、花呗还款、花呗手续费、支持花呗、不能用花呗、花呗利息、分期还款
+  question_example: 分几期
+  turns:
+  - question: 分几期
+    expect:
+      scene: 花呗支付与还款
+  source_case: kb_scene_example_cases.yaml::HUA_BEI_PAYMENT_062_05
+- name: HUA_BEI_PAYMENT_062_10
+  scene_key: HUA_BEI_PAYMENT
+  scene_name: 花呗支付与还款
+  scene_description: 花呗问题，包括花呗分期、花呗还款、花呗手续费、支持花呗、不能用花呗、花呗利息、分期还款
+  question_example: 免息分期吗
+  turns:
+  - question: 免息分期吗
+    expect:
+      scene: 花呗支付与还款
+  source_case: kb_scene_example_cases.yaml::HUA_BEI_PAYMENT_062_10
+- name: CHAT_DONT_REPEAT_076_01
+  scene_key: CHAT_DONT_REPEAT
+  scene_name: 不要重复说
+  scene_description: ''
+  question_example: 别老是一句话
+  turns:
+  - question: 别老是一句话
+    expect:
+      scene: 不要重复说
+  source_case: kb_scene_example_cases.yaml::CHAT_DONT_REPEAT_076_01
+- name: CHAT_DISAPPOINTED_098_02
+  scene_key: CHAT_DISAPPOINTED
+  scene_name: 表示失望
+  scene_description: ''
+  question_example: 真让人失望
+  turns:
+  - question: 真让人失望
+    expect:
+      scene: 表示失望
+  source_case: kb_scene_example_cases.yaml::CHAT_DISAPPOINTED_098_02
+- name: AS_COMPLAINT_HANDLE_119_06
+  scene_key: AS_COMPLAINT_HANDLE
+  scene_name: 投诉处理
+  scene_description: 买家明确提出投诉、举报、维权、申请平台介入，或以315曝光、伪劣商品、侵犯消费者权益、违法违规、追责等方式表达投诉诉求。
+  question_example: 我要投诉你们客服
+  turns:
+  - question: 我要投诉你们客服
+    expect:
+      scene: 投诉处理
+  source_case: kb_scene_example_cases.yaml::AS_COMPLAINT_HANDLE_119_06
+- name: PI_DISSATISFIED_DISLIKE_120_03
+  scene_key: PI_DISSATISFIED_DISLIKE
+  scene_name: 不满意不喜欢
+  scene_description: 买家对商品表达不满意、不喜欢、体验不好、效果不及预期、觉得不好用等反馈。
+  question_example: 这个效果没我想的好
+  turns:
+  - question: 这个效果没我想的好
+    expect:
+      scene: 不满意不喜欢
+  source_case: kb_scene_example_cases.yaml::PI_DISSATISFIED_DISLIKE_120_03
+- name: PI_DISSATISFIED_DISLIKE_120_14
+  scene_key: PI_DISSATISFIED_DISLIKE
+  scene_name: 不满意不喜欢
+  scene_description: 买家对商品表达不满意、不喜欢、体验不好、效果不及预期、觉得不好用等反馈。
+  question_example: 效果一般
+  turns:
+  - question: 效果一般
+    expect:
+      scene: 不满意不喜欢
+  source_case: kb_scene_example_cases.yaml::PI_DISSATISFIED_DISLIKE_120_14
+- name: PI_OFFLINE_STORE_INFO_129_01
+  scene_key: PI_OFFLINE_STORE_INFO
+  scene_name: 咨询线下门店/专柜信息
+  scene_description: 买家咨询品牌或商品是否有实体店、线下门店、专柜、专卖店等线下销售渠道信息。
+  question_example: 有实体店吗
+  turns:
+  - question: 有实体店吗
+    expect:
+      scene: 咨询线下门店/专柜信息
+  source_case: kb_scene_example_cases.yaml::PI_OFFLINE_STORE_INFO_129_01
+- name: PI_OFFLINE_STORE_INFO_129_03
+  scene_key: PI_OFFLINE_STORE_INFO
+  scene_name: 咨询线下门店/专柜信息
+  scene_description: 买家咨询品牌或商品是否有实体店、线下门店、专柜、专卖店等线下销售渠道信息。
+  question_example: 有专柜吗
+  turns:
+  - question: 有专柜吗
+    expect:
+      scene: 咨询线下门店/专柜信息
+  source_case: kb_scene_example_cases.yaml::PI_OFFLINE_STORE_INFO_129_03
+- name: PI_USAGE_DURATION_163_05
+  scene_key: PI_USAGE_DURATION
+  scene_name: 可使用时长
+  scene_description: 买家咨询商品大概能用多久，侧重时间长度。
+  question_example: 这个能撑多久
+  turns:
+  - question: 这个能撑多久
+    expect:
+      scene: 可使用时长
+  source_case: kb_scene_example_cases.yaml::PI_USAGE_DURATION_163_05
+- name: PI_SHELF_LIFE_165_01
+  scene_key: PI_SHELF_LIFE
+  scene_name: 保质期
+  scene_description: 买家咨询商品保质期，是不是临期，以及开封后还能保存多久、多久内需要用完。
+  question_example: 保质期是多久
+  turns:
+  - question: 保质期是多久
+    expect:
+      scene: 保质期
+  source_case: kb_scene_example_cases.yaml::PI_SHELF_LIFE_165_01
+- name: PI_SHELF_LIFE_165_04
+  scene_key: PI_SHELF_LIFE
+  scene_name: 保质期
+  scene_description: 买家咨询商品保质期，是不是临期，以及开封后还能保存多久、多久内需要用完。
+  question_example: 开瓶后保质期多久
+  turns:
+  - question: 开瓶后保质期多久
+    expect:
+      scene: 保质期
+  source_case: kb_scene_example_cases.yaml::PI_SHELF_LIFE_165_04
+- name: PI_ALLERGY_RISK_166_04
+  scene_key: PI_ALLERGY_RISK
+  scene_name: 过敏风险
+  scene_description: 买家咨询商品是否容易引起过敏、泛红、发痒等过敏型反应。
+  question_example: 容易过敏的人能用吗
+  turns:
+  - question: 容易过敏的人能用吗
+    expect:
+      scene: 过敏风险
+  source_case: kb_scene_example_cases.yaml::PI_ALLERGY_RISK_166_04
