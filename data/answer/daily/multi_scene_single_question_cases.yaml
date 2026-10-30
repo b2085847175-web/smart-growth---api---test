@@ -1,0 +1,107 @@
+# 双场景单句验证：15 条「一句话里带两个诉求」的问法。
+#
+# 目的：验证 AI 在单轮回复里能否同时命中两个 KB 场景。
+# 口径：只跑接口并收集质检命中场景（stats.scene_knowledge），不做任何断言；
+#       期望场景写在 *_scene 字段里仅作说明，不参与断言。
+# 环境：dev 默认店铺（.env 的 CHAT_SHOP_ID_DEV，当前 585）。
+suite:
+  name: multi_scene_single_question_cases
+  mode: sequential
+  quality: true
+  assertions: false
+  match_score: false
+  final_reply_equals_chat: false
+  require_scene_hit: false
+  turn_interval_seconds: 1
+target_env: dev
+cases:
+- name: ms01_unshipped_change_address
+  design_intent: 查物流、催发货 / 修改地址（第二问依赖第一问的状态）
+  first_scene: 查物流、催发货
+  second_scene: 修改地址
+  turns:
+  - question: 我昨天下的单还没发货，现在想改收货地址可以吗？
+- name: ms02_earphone_noise_cancel_white_stock
+  design_intent: 商品参数 / SKU 库存（知识库和库存系统各一次）
+  first_scene: 商品参数
+  second_scene: SKU 库存
+  turns:
+  - question: 这个耳机支持降噪吗？白色还有货吗？
+- name: ms03_invoice_eligibility_company_title
+  design_intent: 开票资格 / 开票流程（政策判断加操作指引）
+  first_scene: 开票资格
+  second_scene: 开票流程
+  turns:
+  - question: 订单 1234 的发票能开吗，抬头写公司名要怎么弄？
+- name: ms04_seven_day_return_freight
+  design_intent: 退货资格 / 运费规则（典型上下游）
+  first_scene: 退货资格
+  second_scene: 运费规则
+  turns:
+  - question: 我买的这个能七天无理由退吗？退货运费谁承担？
+- name: ms05_member_price_how_to_join
+  design_intent: 价格咨询 / 开通流程（带否定条件的分支）
+  first_scene: 价格咨询
+  second_scene: 开通流程
+  turns:
+  - question: 会员价是多少？我不是会员的话怎么开？
+- name: ms06_change_phone_reset_password
+  design_intent: 换绑手机 / 找回密码（账户双诉求、顺序敏感）
+  first_scene: 换绑手机
+  second_scene: 找回密码
+  turns:
+  - question: 我手机号换了，登录密码也忘了怎么办？
+- name: ms07_my_order_and_friend_order_logistics
+  design_intent: 我的订单 / 他人代下单（跨实体、代词指代）
+  first_scene: 我的订单
+  second_scene: 他人代下单
+  turns:
+  - question: 帮我查下我上周那个订单的物流，对了，我朋友用我账号下的那单也算下
+- name: ms08_plan_upgrade_overage_billing
+  design_intent: 变更资格 / 超量计费（第二问以第一问成立为前提）
+  first_scene: 变更资格
+  second_scene: 超量计费
+  turns:
+  - question: 这个套餐能升档吗？升了之后我这月用超的流量怎么算？
+- name: ms09_complaint_courier_damaged_parcel
+  design_intent: 投诉受理 / 破损理赔（情绪加事实）
+  first_scene: 投诉受理
+  second_scene: 破损理赔
+  turns:
+  - question: 我要投诉快递员态度，另外包裹破损了怎么赔？
+- name: ms10_refund_days_not_received
+  design_intent: 时效查询 / 催退款（陈述句里藏第二个意图）
+  first_scene: 时效查询
+  second_scene: 催退款
+  turns:
+  - question: 退款到账要几天？我上周退的还没收到。
+- name: ms11_cod_and_huabei
+  design_intent: 支付方式 / 支付渠道（条件分支）
+  first_scene: 支付方式
+  second_scene: 支付渠道
+  turns:
+  - question: 支持货到付款吗？不支持的话线上能用花呗吗？
+- name: ms12_exchange_size_freight
+  design_intent: 换货办理 / 运费承担（同实体双诉求）
+  first_scene: 换货办理
+  second_scene: 运费承担
+  turns:
+  - question: 我买的尺码不对，能换大一码吗？换货运费怎么算？
+- name: ms13_cancel_shipped_refund_time
+  design_intent: 取消资格 / 退款时效（一句三问的降级测试）
+  first_scene: 取消资格
+  second_scene: 退款时效
+  turns:
+  - question: 我要取消订单，已经发货了还能取消吗，钱什么时候退？
+- name: ms14_service_hours_human_agent
+  design_intent: 服务时间 / 转人工（时间前提加动作）
+  first_scene: 服务时间
+  second_scene: 转人工
+  turns:
+  - question: 你们客服几点下班？现在这个点还能转人工吗？
+- name: ms15_coupon_member_discount_stack
+  design_intent: 优惠查询 / 叠加规则（规则冲突类）
+  first_scene: 优惠查询
+  second_scene: 叠加规则
+  turns:
+  - question: 这个商品有优惠券吗？和会员折扣能叠加吗？

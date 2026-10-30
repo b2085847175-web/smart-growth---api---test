@@ -12,6 +12,8 @@ classification, execution strategy, and concrete cases.
 
 import concurrent.futures
 
+import datetime
+
 import os
 
 import random
@@ -46,7 +48,11 @@ from config.context_runtime import load_context_runtime
 
 from config.project_env import resolve_effective_env, resolve_suite_target_env
 
-from common.case_order import normalize_last_order_info, resolve_last_order_time
+from common.case_order import (
+    fill_last_order_create_time,
+    normalize_last_order_info,
+    resolve_last_order_time,
+)
 
 from common.case_product import extract_product_from_content, normalize_inquiry_product
 
@@ -389,6 +395,14 @@ def _normalize_suite_options(data_path: Path, raw_suite: Dict[str, Any]) -> Dict
 
         "data_path": str(data_path),
 
+        "shop_id": _normalize_shop_id(merged.get("shop_id")),
+
+        "platform": _normalize_platform(merged.get("platform")),
+
+        "user_type": _normalize_user_type(merged.get("user_type")),
+
+        "company_id": merged.get("company_id"),
+
         "quality": _as_bool(merged.get("quality"), True),
 
         "assertions": _as_bool(merged.get("assertions"), True),
@@ -597,6 +611,67 @@ def _answer_items() -> List[Any]:
 
 
 
+_RELATIVE_TIME_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
+
+
+def _parse_relative_time(value: Any) -> Optional[float]:
+
+    """把 `-48h` / `-30m` / `now` 这类相对时间解析成相对当前时间的秒数偏移。
+
+    非相对时间写法（普通时间戳 / 数字）返回 None，交由调用方按时间戳处理。
+    """
+
+    if not isinstance(value, str):
+
+        return None
+
+    text = value.strip().lower()
+
+    if text == "now":
+
+        return 0.0
+
+    match = re.fullmatch(r"([+-]?\d+(?:\.\d+)?)([smhd])", text)
+
+    if not match:
+
+        return None
+
+    return float(match.group(1)) * _RELATIVE_TIME_UNITS[match.group(2)]
+
+
+
+
+def _parse_absolute_time(value: Any) -> Optional[float]:
+
+    """把 `2026-10-20 10:00[:00]` 解析成时间戳（按 UTC+8）。
+
+    非日期时间写法返回 None，交由调用方按相对时间或时间戳处理。
+    """
+
+    if not isinstance(value, str):
+
+        return None
+
+    text = value.strip()
+
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+
+        try:
+
+            parsed = datetime.datetime.strptime(text, fmt)
+
+        except ValueError:
+
+            continue
+
+        return parsed.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=8))).timestamp()
+
+    return None
+
+
+
+
 def _normalize_context_messages(raw_messages: Any, case_name: str) -> List[Dict[str, Any]]:
 
     if not raw_messages:
@@ -650,13 +725,22 @@ def _normalize_context_messages(raw_messages: Any, case_name: str) -> List[Dict[
 
         if created_at is not None:
 
-            try:
+            if _parse_relative_time(created_at) is not None or _parse_absolute_time(created_at) is not None:
 
-                normalized_message["created_at"] = int(float(created_at))
+                normalized_message["created_at"] = str(created_at).strip().lower()
 
-            except (TypeError, ValueError):
+            else:
 
-                raise ValueError(f"[{case_name}] context_messages[{index}].created_at must be a timestamp")
+                try:
+
+                    normalized_message["created_at"] = int(float(created_at))
+
+                except (TypeError, ValueError):
+
+                    raise ValueError(
+                        f"[{case_name}] context_messages[{index}].created_at must be a timestamp, "
+                        f"a relative time like -48h / -30m / now, or a datetime like 2026-10-20 10:00"
+                    )
 
         context_messages.append(normalized_message)
 
@@ -679,13 +763,27 @@ def _prepare_context_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, 
 
         created_at = message.get("created_at", start_at + index)
 
-        try:
+        relative_offset = _parse_relative_time(created_at)
 
-            normalized_created_at = int(float(created_at))
+        absolute_time = _parse_absolute_time(created_at)
 
-        except (TypeError, ValueError):
+        if relative_offset is not None:
 
-            raise ValueError(f"invalid context message created_at: {created_at!r}")
+            normalized_created_at = int(time.time() + relative_offset)
+
+        elif absolute_time is not None:
+
+            normalized_created_at = int(absolute_time)
+
+        else:
+
+            try:
+
+                normalized_created_at = int(float(created_at))
+
+            except (TypeError, ValueError):
+
+                raise ValueError(f"invalid context message created_at: {created_at!r}")
 
         prepared_messages.append(
             {
@@ -774,6 +872,8 @@ def _normalize_turns(case_data: Dict[str, Any], case_name: str) -> List[Dict[str
 
     for index, item in enumerate(raw_turns, start=1):
 
+        extra_messages: List[Dict[str, Any]] = []
+
         if isinstance(item, str):
 
             question = item.strip()
@@ -790,6 +890,10 @@ def _normalize_turns(case_data: Dict[str, Any], case_name: str) -> List[Dict[str
 
             last_order_info = item.get("last_order_info")
 
+            extra_messages = _normalize_context_messages(
+                item.get("messages"), f"{case_name} turn {index}"
+            )
+
         else:
 
             raise ValueError(f"[{case_name}] turn {index} must be a string or dict")
@@ -798,7 +902,14 @@ def _normalize_turns(case_data: Dict[str, Any], case_name: str) -> List[Dict[str
 
             raise ValueError(f"[{case_name}] turn {index} question cannot be empty")
 
-        turns.append({"question": question, "expect": expect, "last_order_info": last_order_info})
+        turns.append(
+            {
+                "question": question,
+                "expect": expect,
+                "last_order_info": last_order_info,
+                "messages": extra_messages,
+            }
+        )
 
     if turns and case_expect:
 
@@ -879,6 +990,14 @@ def _normalize_case(case_data: Dict[str, Any]) -> Dict[str, Any]:
         "inquiry_product": inquiry_product,
 
         "product_url": product_url,
+
+        "shop_id": _normalize_shop_id(case_data.get("shop_id")),
+
+        "platform": _normalize_platform(case_data.get("platform")),
+
+        "user_type": _normalize_user_type(case_data.get("user_type")),
+
+        "company_id": case_data.get("company_id"),
 
         "last_order_info": case_data.get("last_order_info"),
 
@@ -1512,6 +1631,156 @@ def _query_turn_quality(
 
 
 
+def _normalize_shop_id(value: Any) -> str:
+
+    """店铺 ID 统一成字符串，空值返回空串。"""
+
+    if value is None:
+
+        return ""
+
+    return str(value).strip()
+
+
+
+
+def _normalize_platform(value: Any) -> Optional[str]:
+
+    """平台名统一成小写；空值返回 None，表示沿用运行期配置。"""
+
+    if value is None:
+
+        return None
+
+    text = str(value).strip().lower()
+
+    return text or None
+
+
+
+
+def _normalize_user_type(value: Any) -> Optional[str]:
+
+    """用户身份统一成小写；空值返回 None，表示请求里不传该字段。"""
+
+    if value is None:
+
+        return None
+
+    text = str(value).strip().lower()
+
+    return text or None
+
+
+
+
+def _shop_registry_entry(shop_id: str, target_env: str) -> Dict[str, str]:
+
+    """读取 .env 店铺注册表：CHAT_SHOP_<店铺ID>_<环境>=<店铺名>,<平台>。"""
+
+    if not shop_id or not target_env:
+
+        return {}
+
+    raw = os.getenv(f"CHAT_SHOP_{shop_id}_{str(target_env).upper()}", "").strip()
+
+    if not raw:
+
+        return {}
+
+    name, _, platform = raw.partition(",")
+
+    entry: Dict[str, str] = {}
+
+    if name.strip():
+
+        entry["shop_name"] = name.strip()
+
+    platform = platform.strip().lower()
+
+    if platform:
+
+        entry["platform"] = platform
+
+    return entry
+
+
+
+
+def _effective_runtime(
+
+    runtime: Dict[str, Any],
+
+    suite: Dict[str, Any],
+
+    case: Dict[str, Any],
+
+) -> Dict[str, Any]:
+
+    """按 case 段 > suite 段 > .env 店铺注册表 > 运行期 解析店铺与平台。
+
+    店铺：case/suite 的 shop_id 优先；店铺名优先取注册表里的名字，
+    没登记时按仓库惯例推导成 shop_{ID}。
+    平台：case/suite 的 platform 优先；没写时取该店铺在注册表里的平台；
+    都没有则沿用运行期（.env）的值。账号 / 登录态始终沿用运行期。
+    未命中任何覆盖时原样返回入参。
+    """
+
+    shop_id = _normalize_shop_id(case.get("shop_id")) or _normalize_shop_id(suite.get("shop_id"))
+
+    current_shop_id = _normalize_shop_id(runtime.get("shop_id"))
+
+    current_platform = str(runtime.get("platform") or "").strip().lower()
+
+    platform = _normalize_platform(case.get("platform")) or _normalize_platform(suite.get("platform"))
+
+    target_shop_id = shop_id or current_shop_id
+
+    registry = _shop_registry_entry(target_shop_id, runtime.get("target_env", ""))
+
+    overridden = dict(runtime)
+
+    changed = False
+
+    if shop_id and shop_id != current_shop_id:
+
+        overridden["shop_id"] = shop_id
+
+        overridden["shop_name"] = registry.get("shop_name") or f"shop_{shop_id}"
+
+        changed = True
+
+        _safe_print(
+
+            f"ANSWER_SHOP_OVERRIDE target_env={runtime.get('target_env', '')} "
+
+            f"shop_id={current_shop_id} -> {shop_id}"
+
+        )
+
+    if platform is None and current_platform:
+
+        platform = registry.get("platform")
+
+    if platform and platform != current_platform:
+
+        overridden["platform"] = platform
+
+        changed = True
+
+        _safe_print(
+
+            f"ANSWER_PLATFORM_OVERRIDE target_env={runtime.get('target_env', '')} "
+
+            f"shop_id={target_shop_id} platform={current_platform} -> {platform}"
+
+        )
+
+    return overridden if changed else runtime
+
+
+
+
 def _run_answer_case(
 
     apis: Dict[str, Any],
@@ -1534,11 +1803,31 @@ def _run_answer_case(
 
     normalized_case = _normalize_case(case_data)
 
+    runtime = _effective_runtime(runtime, suite, normalized_case)
+
     case_name = normalized_case["name"]
 
     runtime_username = _runtime_username(suite["suite_name"], case_name, run_index)
 
     case_label = f"{suite['suite_name']}::{case_name}|username={runtime_username}"
+
+    case_user_type = normalized_case.get("user_type") or suite.get("user_type")
+
+    case_company_id = normalized_case.get("company_id")
+
+    if case_company_id is None:
+
+        case_company_id = suite.get("company_id")
+
+    identity_kwargs: Dict[str, Any] = {}
+
+    if case_user_type:
+
+        identity_kwargs["user_type"] = case_user_type
+
+    if case_company_id is not None:
+
+        identity_kwargs["company_id"] = case_company_id
 
     conversation_record = normalized_case["conversation_record"]
 
@@ -1594,6 +1883,8 @@ def _run_answer_case(
 
                 "last_order_info": None,
 
+                "messages": [],
+
             }
 
         ]
@@ -1642,11 +1933,37 @@ def _run_answer_case(
 
         turn_last_order_info = normalize_last_order_info(turn.get("last_order_info")) or case_last_order_info
 
+        turn_last_order_info = fill_last_order_create_time(turn_last_order_info, turn_send_at)
+
         last_order_time = resolve_last_order_time(turn_last_order_info, turn_send_at)
 
         try:
 
             if not one_shot_context:
+
+                extra_messages = turn.get("messages", [])
+
+                # 必须晚于上一轮已入库的消息，不能复用 _prepare_context_messages
+                # 的“当前时间往前排”，否则第 2 轮起的图片会被平台当成旧消息丢掉。
+                for offset, extra_message in enumerate(extra_messages):
+
+                    conversation_messages.append(
+
+                        {
+
+                            "role": extra_message["role"],
+
+                            "content": extra_message["content"],
+
+                            "media_type": extra_message.get("media_type", "text"),
+
+                            "media_url": extra_message.get("media_url", ""),
+
+                            "created_at": int(turn_send_at) + offset,
+
+                        }
+
+                    )
 
                 conversation_messages.append(
 
@@ -1656,7 +1973,7 @@ def _run_answer_case(
 
                         "content": question,
 
-                        "created_at": turn_send_at,
+                        "created_at": int(turn_send_at) + len(extra_messages),
 
                     }
 
@@ -1683,6 +2000,8 @@ def _run_answer_case(
                 last_order_info=turn_last_order_info,
 
                 last_order_time=last_order_time,
+
+                **identity_kwargs,
 
             )
 
@@ -1725,6 +2044,16 @@ def _run_answer_case(
             if assistant_messages:
 
                 conversation_messages.extend(assistant_messages)
+
+            extract_transfer_messages = getattr(chat_client, "extract_transfer_messages", None)
+
+            if extract_transfer_messages:
+
+                conversation_messages.extend(
+
+                    extract_transfer_messages(chat_response, response_received_at=turn_response_at)
+
+                )
 
             chat_reply = chat_client.extract_ai_reply(chat_response) or (
 

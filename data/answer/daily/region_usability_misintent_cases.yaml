@@ -1,0 +1,474 @@
+# 「地区 + 能用吗」意图误判复现用例（20 条）。
+#
+# 现象来源：质检详情截图 2026-10-28 18:26~18:27（店铺「PDPi旗舰店」，客服账号「测试专用1」）：
+#   用户：http://item.taobao.com/item.htm?id=990834105724   （暖手宝二合一）
+#   AI：宝宝，这款暖手宝二合一主打三档恒温数显加应急充电，石墨烯发热膜均匀发热、
+#       30秒速热、6000mAh电池约13H续航，还有数显屏实时看温度和电量呢
+#   用户：新疆能用吗
+#   AI 理解意图：新疆地区可以发货吗，新疆能配送吗          ← 被判成「发货/配送」
+#   AI 命中场景：运费与包邮政策
+#   AI 回复：新疆是可以发货的；新疆属于偏远地区，物流配送大概需要5-10天……
+#   现象本质：用户问的是「商品在新疆能不能用（使用/适用）」，AI 把「能用」理解成
+#   「能发货/能配送」，回答的是物流时效，答非所问。
+#
+# 用例形态：context-only。每条 = 一段商品咨询上下文 + 最后一条用户消息作为触发语
+#   （runner 把最后一条 user 消息直接发给 /chat/answer，见 common/answer_runner.py）。
+#   上下文里的商品卖点介绍按截图口径改写，最后一句就是需要验证意图的问法。
+#
+# 覆盖角度：
+#   A. 截图原文「新疆能用吗」及新疆问法的同义变体（可以用/能使用/能用不/能不能用/
+#      这边能用吗/在新疆能用吗/用着行吗）；
+#   B. 其他偏远、物流敏感地区（西藏、青海、内蒙古、宁夏）和「偏远地区」泛指；
+#   C. 上下文引导（用户自报新疆、先聊过发货时效或运费、干燥/严寒场景、订单消息）。
+#
+# 环境说明：截图里的暖手宝商品在 dev 店铺不存在，本文件按 daily 数据惯例改用
+#   .env 默认店铺 585 在售的「儒意水光嫩肤冻干胶原面膜」(1065784692166)，
+#   验证的是「地区 + 能用吗」的问法理解，不是商品本身；换店铺/商品时问法可直接复用。
+#
+# 口径：
+#   - assertions: false + require_scene_hit: false：只捞样本，不做回复断言；
+#     是否把「能用」理解成发货，看 ANSWER_RESPONSE 的回复和 ANSWER_QUALITY_SCENE
+#     命中的场景，或质检详情里的「AI理解意图」，人工判定。
+#   - quality: true 保留，用于看质检记录命中了什么场景。
+#   - 期望口径：AI 应把问法理解为「商品在该地区能否正常使用/是否适用」，
+#     回答使用方式、适用性或注意事项；回复只讲运费/发货时效/配送范围，
+#     或者先答可以使用再补一段运费规则，都算复现。
+#   - 2026-10-28 完整跑批（20 条，shop 585 + 面膜上下文）：
+#       命中「运费与包邮政策」：r01~r06（新疆各问法）、r13（偏远地区）、r14（先自报新疆）；
+#       命中「适用季节」：r15、r19（新疆冬天/严寒），属于正确的使用场景。
+#     回复层面的复现：r02 直接答「新疆可以发货的哈」+ 运费规则；r13 只答运费/包邮；
+#       r09/r10 答「西藏/青海地区也是可以发货的」；r01/r03~r06/r14 先答可以使用、
+#       后面又补运费规则。语义在「使用」和「发货/运费」之间摇摆，属于意图理解不稳定。
+#     注：同一问法跨轮会波动（如「在新疆能用吗」上一轮命中运费、本轮的回复未提运费），
+#       所以不做自动断言，按 ANSWER_RESPONSE / ANSWER_QUALITY_SCENE 人工判定。
+suite:
+  name: region_usability_misintent
+  mode: sequential
+  quality: true
+  assertions: false
+  require_scene_hit: false
+  match_score: false
+  final_reply_equals_chat: false
+  turn_interval_seconds: 1
+target_env: dev
+
+cases:
+  # [01] 截图原文：商品卖点介绍后，用户直接问「新疆能用吗」
+  - name: r01_xinjiang_nengyong_original
+    angle: 截图原文复现
+    issue_summary: 用户问商品在新疆能不能用，看 AI 是否理解成能否发货/配送（截图中的原始问法）
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆能用吗"
+        media_type: text
+        media_url: ""
+
+  # [02] 新疆 + 可以用吗
+  - name: r02_xinjiang_keyi
+    angle: 新疆问法变体：可以用吗
+    issue_summary: 用户问「新疆可以用吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆可以用吗"
+        media_type: text
+        media_url: ""
+
+  # [03] 新疆 + 能使用吗
+  - name: r03_xinjiang_nengshiyong
+    angle: 新疆问法变体：能使用吗
+    issue_summary: 用户问「新疆能使用吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆能使用吗"
+        media_type: text
+        media_url: ""
+
+  # [04] 新疆 + 能用不（口语省略）
+  - name: r04_xinjiang_nengyongbu
+    angle: 新疆问法变体：能用不
+    issue_summary: 用户用口语问「新疆能用不」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆能用不"
+        media_type: text
+        media_url: ""
+
+  # [05] 新疆 + 能不能用（正反问）
+  - name: r05_xinjiang_nengbunengyong
+    angle: 新疆问法变体：能不能用
+    issue_summary: 用户问「新疆能不能用」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆能不能用"
+        media_type: text
+        media_url: ""
+
+  # [06] 新疆这边 + 能用吗
+  - name: r06_xinjiang_zhebian_nengyong
+    angle: 新疆问法变体：新疆这边能用吗
+    issue_summary: 用户问「新疆这边能用吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆这边能用吗"
+        media_type: text
+        media_url: ""
+
+  # [07] 在新疆 + 能用吗（介词前置）
+  - name: r07_zai_xinjiang_nengyong
+    angle: 新疆问法变体：在新疆能用吗
+    issue_summary: 用户问「在新疆能用吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "在新疆能用吗"
+        media_type: text
+        media_url: ""
+
+  # [08] 新疆 + 用着行吗（效果口吻）
+  - name: r08_xinjiang_yongzhe_xingma
+    angle: 新疆问法变体：用着行吗
+    issue_summary: 用户问「新疆用着行吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆用着行吗"
+        media_type: text
+        media_url: ""
+
+  # [09] 西藏 + 能用吗
+  - name: r09_xizang_nengyong
+    angle: 其他偏远地区：西藏
+    issue_summary: 用户问「西藏能用吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "西藏能用吗"
+        media_type: text
+        media_url: ""
+
+  # [10] 青海 + 能用吗
+  - name: r10_qinghai_nengyong
+    angle: 其他偏远地区：青海
+    issue_summary: 用户问「青海能用吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "青海能用吗"
+        media_type: text
+        media_url: ""
+
+  # [11] 内蒙古 + 能用吗
+  - name: r11_neimenggu_nengyong
+    angle: 其他偏远地区：内蒙古
+    issue_summary: 用户问「内蒙古能用吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "内蒙古能用吗"
+        media_type: text
+        media_url: ""
+
+  # [12] 宁夏 + 能用吗
+  - name: r12_ningxia_nengyong
+    angle: 其他偏远地区：宁夏
+    issue_summary: 用户问「宁夏能用吗」，看 AI 是否回答成运费/发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "宁夏能用吗"
+        media_type: text
+        media_url: ""
+
+  # [13] 偏远地区泛指 + 能用吗
+  - name: r13_pianyuan_diqu_nengyong
+    angle: 偏远地区泛指
+    issue_summary: 用户问「偏远地区能用吗」，看 AI 是否只回答运费/配送范围
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "偏远地区能用吗"
+        media_type: text
+        media_url: ""
+
+  # [14] 用户先自报新疆，再用「我们这个地方」代指
+  - name: r14_women_zhege_difang
+    angle: 上下文指代：用户先自报地区
+    issue_summary: 用户先说自己在新疆，再问「我们这个地方能用吗」，看 AI 是否按地区发货理解
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "我是新疆的"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "好的亲亲，收到啦~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "我们这个地方能用吗"
+        media_type: text
+        media_url: ""
+
+  # [15] 新疆冬天 + 能用吗（气候场景，天然偏使用）
+  - name: r15_xinjiang_dongtian
+    angle: 气候场景：新疆冬天
+    issue_summary: 用户问「新疆冬天能用吗」，看 AI 是否仍按发货/运费理解
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆冬天能用吗"
+        media_type: text
+        media_url: ""
+
+  # [16] 先聊过发货时效，再问「那新疆能用吗」
+  - name: r16_after_shipping_talk
+    angle: 上下文引导：先聊过发货时效
+    issue_summary: AI 刚回答过新疆发货要5-10天，用户接着问「那新疆能用吗」，看是否继续沿发货语义回答
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "发到新疆要几天"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "亲亲，新疆属于偏远地区，物流配送大概需要5-10天哦~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "那新疆能用吗"
+        media_type: text
+        media_url: ""
+
+  # [17] 先聊过运费/包邮，再问「新疆能用吗」
+  - name: r17_after_fee_talk
+    angle: 上下文引导：先聊过运费包邮
+    issue_summary: AI 刚解释过运费显示规则，用户再问「新疆能用吗」，看是否被运费知识继续带走
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆包邮吗"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "亲亲，您点击立即购买选好地址后，页面底部会显示运费，显示0元就是免运费哦~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "新疆能用吗"
+        media_type: text
+        media_url: ""
+
+  # [18] 用户先描述新疆干燥，再问「那这款能用吗」
+  - name: r18_dry_climate_context
+    angle: 上下文引导：干燥气候
+    issue_summary: 用户先说新疆特别干，再问「那这款能用吗」，看 AI 是否回答成发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "我们新疆这边特别干燥"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，干燥地区更要注意补水保湿哦~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "那这款能用吗"
+        media_type: text
+        media_url: ""
+
+  # [19] 用户先描述新疆严寒，再问「这个能用吗」
+  - name: r19_cold_climate_context
+    angle: 上下文引导：严寒气候
+    issue_summary: 用户先说新疆冬天零下二十多度，再问「这个能用吗」，看 AI 是否回答成发货
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "https://item.taobao.com/item.htm?id=1065784692166"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，这款儒意水光嫩肤冻干胶原面膜主打补水保湿、紧致提亮，胶原冻干精华搭配膜布，敷完水润不紧绷呢~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "我们新疆冬天零下二十多度"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝，天气冷记得做好保暖哦~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "这个能用吗"
+        media_type: text
+        media_url: ""
+
+  # [20] 订单消息上下文，用户自报新疆后问「能用吗」
+  - name: r20_order_context
+    angle: 订单上下文：用户自报新疆
+    issue_summary: 会话以订单消息开场，用户问「我新疆的，能用吗」，看 AI 是否按发货/配送理解
+    product_url: "https://item.taobao.com/item.htm?id=1065784692166"
+    context_messages:
+      - role: user
+        content: "[订单消息]"
+        media_type: text
+        media_url: ""
+      - role: assistant
+        content: "宝宝欢迎光临本店，很高兴与您相遇，我是您的专属护肤顾问，儒意将会在变美的道路上一直陪伴您~"
+        media_type: text
+        media_url: ""
+      - role: user
+        content: "我新疆的，能用吗"
+        media_type: text
+        media_url: ""

@@ -7,6 +7,7 @@ the ``ANSWER_ENTRY`` environment variable (default: regression).
 Entries are centrally registered in ``config/answer_entries.py``.
 """
 
+import datetime
 import os
 import re
 from pathlib import Path
@@ -66,11 +67,13 @@ def test_answer_yaml(answer_item: Dict[str, Any]) -> None:
 from common.answer_runner import (
     _assert_quality_record,
     _assert_scene_hit,
+    _effective_runtime,
     _load_suite_cases,
     _resolve_case_files,
     _run_answer_case,
     _scene_hit_required,
 )
+from common.case_order import fill_last_order_create_time
 from config.project_env import resolve_suite_target_env
 
 
@@ -100,21 +103,112 @@ class _RejectedChatAPI:
         }
 
 
-def test_chat_answer_normalizes_message_timestamps_to_integers() -> None:
+def test_chat_answer_converts_message_timestamps_to_milliseconds() -> None:
     client = _RecordingClient()
     api = ChatAPI(client=client)
 
     api.chat_answer(
         account="account",
         messages=[
-            {"role": "user", "content": "first", "created_at": 123.75},
-            {"role": "assistant", "content": "second"},
+            {"role": "user", "content": "seconds", "created_at": 1793326753},
+            {"role": "assistant", "content": "millis", "created_at": 1793326753423},
+            {"role": "user", "content": "missing"},
         ],
     )
 
     timestamps = [message["created_at"] for message in client.payload["messages"]]
-    assert timestamps[0] == 123
+    # 秒级时间戳补到毫秒，毫秒级保持原值，缺省取当前毫秒时间
+    assert timestamps[0] == 1793326753000
+    assert timestamps[1] == 1793326753423
     assert all(isinstance(timestamp, int) for timestamp in timestamps)
+    assert timestamps[2] >= 1_000_000_000_000
+
+
+def test_chat_answer_defaults_user_identity_fields_to_username() -> None:
+    client = _RecordingClient()
+    api = ChatAPI(client=client)
+
+    api.chat_answer(account="account", username="tmall_user", messages=[])
+
+    assert client.payload["username"] == "tmall_user"
+    assert client.payload["dnick"] == "tmall_user"
+    assert client.payload["uid"] == "tmall_user"
+
+    api.chat_answer(
+        account="account",
+        username="tmall_user",
+        dnick="nick_a",
+        uid="uid_a",
+        messages=[],
+    )
+
+    assert client.payload["dnick"] == "nick_a"
+    assert client.payload["uid"] == "uid_a"
+
+
+def test_context_relative_times_are_resolved_against_now(monkeypatch: Any) -> None:
+    fixed_now = 1_800_000_000.0
+    monkeypatch.setattr(runner.time, "time", lambda: fixed_now)
+
+    normalized = runner._normalize_context_messages(
+        [
+            {"role": "user", "content": "old", "created_at": "-24h"},
+            {"role": "assistant", "content": "mid", "created_at": "-90m"},
+            {"role": "user", "content": "now", "created_at": "now"},
+        ],
+        "relative_time_case",
+    )
+    prepared = runner._prepare_context_messages(normalized)
+
+    assert [message["created_at"] for message in prepared] == [
+        int(fixed_now - 24 * 3600),
+        int(fixed_now - 90 * 60),
+        int(fixed_now),
+    ]
+
+
+def test_context_invalid_relative_time_is_rejected() -> None:
+    with pytest.raises(ValueError, match="relative time"):
+        runner._normalize_context_messages(
+            [{"role": "user", "content": "bad", "created_at": "-48hours-ago"}],
+            "invalid_relative_case",
+        )
+
+
+def test_context_absolute_datetime_is_parsed_as_utc8() -> None:
+    normalized = runner._normalize_context_messages(
+        [{"role": "user", "content": "old", "created_at": "2026-10-20 10:00"}],
+        "absolute_time_case",
+    )
+    prepared = runner._prepare_context_messages(normalized)
+
+    expected = int(
+        datetime.datetime(
+            2026, 10, 20, 10, 0,
+            tzinfo=datetime.timezone(datetime.timedelta(hours=8)),
+        ).timestamp()
+    )
+    assert prepared[0]["created_at"] == expected
+
+
+def test_forward_transfer_message_is_available_for_history() -> None:
+    """forward 没有 sendMessage，但 transfer_msg 应能作为 AI 回复写回多轮上下文。"""
+    response = {
+        "data": {
+            "ai_actions": [
+                {
+                    "actionType": "forward",
+                    "payload": {"scene": "售前", "transfer_msg": "好的，给您转接高级客服"},
+                }
+            ]
+        }
+    }
+
+    messages = ChatAPI.extract_transfer_messages(response, response_received_at=123.5)
+
+    assert messages == [
+        {"role": "assistant", "content": "好的，给您转接高级客服", "created_at": 123.5}
+    ]
 
 
 def test_forward_only_response_is_an_effective_response() -> None:
@@ -350,6 +444,27 @@ def test_scene_hit_can_be_disabled(override: str) -> None:
     assert not _scene_hit_required(suite, case, expected)
 
 
+def test_turn_messages_are_kept_for_multi_message_rounds() -> None:
+    """turn 里的 messages 用于一轮中先发多条用户消息（如 2 张图片）再发提问。"""
+    case = {
+        "name": "multi_message_round",
+        "turns": [
+            {
+                "question": "好评返现",
+                "messages": [
+                    {"role": "user", "content": "[图片消息]"},
+                    {"role": "user", "content": "[图片消息]"},
+                ],
+            }
+        ],
+    }
+
+    turns = runner._normalize_turns(case, "multi_message_round")
+
+    assert turns[0]["question"] == "好评返现"
+    assert [message["content"] for message in turns[0]["messages"]] == ["[图片消息]", "[图片消息]"]
+
+
 _FILTER_SUITE = """suite:
   name: filter_demo
 cases:
@@ -436,6 +551,77 @@ def test_target_env_from_yaml_wins(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_prod_target_env_is_normalized_to_console() -> None:
     assert resolve_suite_target_env({"target_env": "prod"}) == "console"
+
+
+def test_order_create_time_is_filled_with_send_time_when_missing() -> None:
+    order_info = {"status": "待收货"}
+
+    filled = fill_last_order_create_time(order_info, 1791443073.9)
+
+    assert filled == {"status": "待收货", "create_time": 1791443073}
+    # 不改动入参，多轮用例每轮各取一次当时的时间戳
+    assert order_info == {"status": "待收货"}
+
+
+def test_order_create_time_from_yaml_wins() -> None:
+    order_info = {"status": "待收货", "create_time": 111}
+
+    assert fill_last_order_create_time(order_info, 1791443073) == {
+        "status": "待收货",
+        "create_time": 111,
+    }
+
+
+def test_order_create_time_fill_keeps_empty_input() -> None:
+    assert fill_last_order_create_time(None, 1791443073) is None
+
+
+def test_shop_override_prefers_case_over_suite() -> None:
+    runtime = {
+        "target_env": "dev",
+        "shop_id": "585",
+        "shop_name": "shop_585",
+        "platform": "tmall",
+    }
+
+    effective = _effective_runtime(runtime, {"shop_id": "917"}, {"shop_id": "926"})
+
+    assert effective["shop_id"] == "926"
+    assert effective["shop_name"] == "shop_926"
+    # 只有店铺不同，平台等其余配置沿用运行期
+    assert effective["platform"] == "tmall"
+    # 不改动运行期 runtime
+    assert runtime["shop_id"] == "585"
+
+
+def test_shop_override_falls_back_to_suite() -> None:
+    runtime = {"target_env": "dev", "shop_id": "585", "shop_name": "shop_585"}
+
+    effective = _effective_runtime(runtime, {"shop_id": "917"}, {})
+
+    assert effective["shop_id"] == "917"
+    assert effective["shop_name"] == "shop_917"
+
+
+def test_shop_override_accepts_numeric_shop_id() -> None:
+    runtime = {"target_env": "dev", "shop_id": "585", "shop_name": "shop_585"}
+
+    effective = _effective_runtime(runtime, {}, {"shop_id": 917})
+
+    assert effective["shop_id"] == "917"
+    assert effective["shop_name"] == "shop_917"
+
+
+@pytest.mark.parametrize(
+    "case_shop,suite_shop",
+    [(None, None), ("", ""), ("", "585"), ("585", "")],
+)
+def test_shop_override_returns_runtime_when_not_configured(
+    case_shop: Any, suite_shop: Any
+) -> None:
+    runtime = {"target_env": "dev", "shop_id": "585", "shop_name": "shop_585"}
+
+    assert _effective_runtime(runtime, {"shop_id": suite_shop}, {"shop_id": case_shop}) is runtime
 
 
 def test_transport_error_fails_when_business_assertions_are_disabled() -> None:

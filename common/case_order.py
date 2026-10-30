@@ -37,3 +37,20 @@ def resolve_last_order_time(
     if last_order_info and last_order_info.get("create_time") is not None:
         return int(last_order_info["create_time"])
     return int(fallback)
+
+
+def fill_last_order_create_time(
+    last_order_info: Optional[Dict[str, Any]],
+    sent_at: float,
+) -> Optional[Dict[str, Any]]:
+    """last_order_info 没写 create_time 时，用本次发送的时间戳补上。
+
+    YAML 里写了 create_time 的以写的为准。返回新的 dict，不改动入参，
+    所以多轮用例的每一轮都会各自取一次当时的时间戳。
+    """
+    if not last_order_info or last_order_info.get("create_time") is not None:
+        return last_order_info
+
+    filled = dict(last_order_info)
+    filled["create_time"] = int(sent_at)
+    return filled

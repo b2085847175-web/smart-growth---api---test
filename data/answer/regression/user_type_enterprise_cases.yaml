@@ -1,0 +1,76 @@
+﻿# 企业买家身份（user_type=enterprise）在 588 京东店的转接行为
+#
+# 背景：user_type 是用户身份标识，个人买家 / 企业买家 / 官方小二可能走不同的
+#       接待策略。本文件先只覆盖企业买家 + 588（京东，儒意旗舰店），观察企业
+#       身份是否会让 AI 不区分问题直接转人工。
+#
+# 2026-10-23 dev 实测（同一用例多次执行，行为不稳定）：
+#   - 588 + enterprise + 「转人工」：稳定返回 forward，
+#     payload.targetName=售后组、payload.scene=售前，没有 sendMessage 文本。
+#   - 588 + enterprise + 普通咨询 / 售后问题：先连续 8 次返回 forward，
+#     随后同一用例 10 次全部返回 sendMessage（让用户发商品链接 / 自助售后话术）。
+#     说明「仅凭企业身份直接转接」目前不稳定，先不断言，只记录响应。
+#   - 对照组：588 + individual、588 不带 user_type、585 + enterprise
+#     都返回 sendMessage，不会仅凭身份转接。
+#
+# 断言口径：
+#   - 配置还会在系统上调整，本文件不做任何业务断言：不锁 forward / sendMessage，
+#     不锁 forward_scenes，也不比对质检话术。
+#   - 只保留 runner 内置的接口校验：HTTP 200、业务 code 200、至少返回一个动作或回复。
+#     实际动作、转接组和回复内容看 ANSWER_RESPONSE 日志。
+#   - 个人买家和官方小二待规则明确后，按同样结构追加 case，并去掉 suite 级的
+#     user_type，改成 case 级配置。
+
+suite:
+  name: user_type_enterprise_cases
+  mode: sequential
+  quality: false
+  assertions: false
+  match_score: false
+  final_reply_equals_chat: false
+  require_scene_hit: false
+  turn_interval_seconds: 1
+  shop_id: "588"
+  platform: jd
+  user_type: enterprise
+  company_id: 1
+target_env: dev
+
+cases:
+  - name: enterprise_general_inquiry_direct_transfer
+    issue_summary: 企业买家只发普通商品咨询，未要求人工，观察 AI 是否仍直接转接
+    context_messages:
+      - role: assistant
+        content: 亲亲，欢迎光临本店，有什么可以帮您的吗~
+        media_type: text
+        media_url: ''
+    turns:
+      - question: 你好，这款商品有货吗
+
+  - name: enterprise_ask_human_direct_transfer
+    issue_summary: 企业买家明确要求转人工，应保持直接转接
+    context_messages:
+      - role: assistant
+        content: 亲亲，欢迎光临本店，有什么可以帮您的吗~
+        media_type: text
+        media_url: ''
+    turns:
+      - question: 转人工
+
+  - name: enterprise_after_sales_direct_transfer
+    issue_summary: 企业买家咨询售后问题，观察是否直接转接而不是走自助售后话术
+    context_messages:
+      - role: assistant
+        content: 亲亲，欢迎光临本店，有什么可以帮您的吗~
+        media_type: text
+        media_url: ''
+      - role: user
+        content: 我买的面膜收到货了
+        media_type: text
+        media_url: ''
+      - role: assistant
+        content: 亲，收到就好，使用中有任何问题随时找我哦~
+        media_type: text
+        media_url: ''
+    turns:
+      - question: 收到货破损了，怎么售后

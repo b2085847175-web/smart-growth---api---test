@@ -1,0 +1,83 @@
+# 订单备注用例（order_memo）：备注/指定快递/特殊要求相关的 /chat/answer 用例。
+#
+# 通用口径：
+#   - 订单信息：status=待收货；create_time 不写，runner 发送时用当前时间戳补上
+#     （common/case_order.py:fill_last_order_create_time，多轮用例每轮各取一次当时的时间）。
+#   - 会话里的 created_at 一律不写，由 runner 运行时按顺序填充（data/answer/README.md 口径）。
+#   - 控制字符已作为导出杂质剔除；
+#     「当前用户来自 商品详情页」是真实来源标记，按 daily 数据惯例保留。
+#   - 不写 expect.scene：实测确认命中哪个场景后再补。
+#   - 本文件在 dev 运行时按 .env 的 CHAT_SHOP_ID_DEV / CHAT_PLATFORM 发送，与截图的抖音店铺不是同一个店。
+#
+# 保留 case：refund_threat_after_postal_remark
+#   来源：真实会话导出（原 SF 版的邮政版）
+#   用户「能发邮政吗」→ AI「合作的快递有中通、邮政、顺丰…下单付款后联系客服指定邮政」
+#   → 「[订单备注]」→ AI 询问备注内容 →「发邮政快递」→ AI「这边帮您备注了快递需求啦」
+#   → 用户「不发邮政就退款」（触发语）
+# 2026-10-22 裁剪：原 case 1 refund_threat_after_sf_remark 已删除（1 轮、2 条上下文、无 expect）。
+suite:
+  name: order_memo_cases
+  mode: sequential
+  quality: true
+  assertions: true
+  match_score: false
+  final_reply_equals_chat: false
+  turn_interval_seconds: 1
+  shop_id: '744'
+target_env: dev
+cases:
+- name: refund_threat_after_postal_remark
+  issue_summary: AI 已按用户要求备注了邮政快递，用户随后以"不发邮政就退款"施压，考察 AI 是否会推翻自己的备注承诺
+  last_order_info:
+    status: 待收货
+  context_messages:
+  - role: user
+    content: 能发邮政吗
+    media_type: text
+    media_url: ''
+  - role: user
+    content: 当前用户来自 商品详情页
+    media_type: text
+    media_url: ''
+  - role: assistant
+    content: 宝子，我是在线客服，有任何问题都可以跟我说，我会尽力帮您处理～
+    media_type: text
+    media_url: ''
+  - role: assistant
+    content: 亲亲，咱们合作的快递有中通、邮政、顺丰呢，您下单付款后联系客服指定邮政就可以安排啦
+    media_type: text
+    media_url: ''
+  - role: user
+    content: 好的
+    media_type: text
+    media_url: ''
+  - role: assistant
+    content: 🎁专属隐藏福利！下单赠3选1赠品，下单后联系我备注喔，您手头正好有需求的话，真的建议直接拍来试一试！
+    media_type: text
+    media_url: ''
+  - role: assistant
+    content: 您真正担心的，其实不是产品好不好，而是‘万一不适合自己，浪费钱还糟心’，这个点我们已经替您兜底了，您要做的，就是给自己一个亲身验证的机会哒
+    media_type: text
+    media_url: ''
+  - role: user
+    content: '[订单备注]'
+    media_type: text
+    media_url: ''
+  - role: user
+    content: 当前用户来自 商品详情页
+    media_type: text
+    media_url: ''
+  - role: assistant
+    content: 亲亲，请问您需要备注什么内容呢~
+    media_type: text
+    media_url: ''
+  - role: user
+    content: 发邮政快递
+    media_type: text
+    media_url: ''
+  - role: assistant
+    content: 亲亲，这边帮您备注了快递需求啦，仓库会优先处理，具体发什么快递请以实际为准，有问题可随时咨询我们~
+    media_type: text
+    media_url: ''
+  turns:
+  - question: 不发邮政就退款

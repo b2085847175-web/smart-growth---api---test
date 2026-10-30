@@ -6,6 +6,25 @@ from common.http_client import http_client
 from config.settings import settings
 
 
+_EPOCH_MILLIS_THRESHOLD = 1_000_000_000_000
+
+
+def _to_epoch_millis(value: Any) -> int:
+    """消息 created_at 统一成毫秒时间戳。
+
+    缺省取当前时间；秒级时间戳自动补到毫秒，已经是毫秒的保持原值。
+    """
+    if value is None:
+        return int(time.time() * 1000)
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"invalid message created_at: {value!r}") from None
+    if number < _EPOCH_MILLIS_THRESHOLD:
+        number *= 1000
+    return int(number)
+
+
 class ChatAPI:
     def __init__(self, client=None) -> None:
         self.http_client = client or http_client
@@ -24,16 +43,19 @@ class ChatAPI:
         shop_id: str = "585",
         shop_name: str = "儒意化妆品旗舰店",
         username: str = "tb_xxx",
+        dnick: Optional[str] = None,
+        uid: Optional[str] = None,
         **kwargs,
     ) -> Dict[str, Any]:
         prepared_messages = []
         for message in messages:
             current = dict(message)
-            current["created_at"] = int(current.get("created_at", time.time()))
+            current["created_at"] = _to_epoch_millis(current.get("created_at"))
             prepared_messages.append(current)
 
         payload = {
             "account": account,
+            "dnick": dnick or username,
             "inquiry_product": inquiry_product or {},
             "is_test": is_test,
             "last_order_info": last_order_info,
@@ -43,6 +65,7 @@ class ChatAPI:
             "request_id": request_id or str(uuid.uuid4()),
             "shop_id": shop_id,
             "shop_name": shop_name,
+            "uid": uid or username,
             "username": username,
             **kwargs,
         }
@@ -110,6 +133,38 @@ class ChatAPI:
                     return True
 
         return False
+
+    @classmethod
+    def extract_transfer_messages(
+        cls,
+        response_data: Dict[str, Any],
+        response_received_at: Optional[float] = None,
+    ) -> List[Dict[str, Any]]:
+        """把 forward 动作里的 transfer_msg 还原成客服侧可见消息。
+
+        forward 响应没有 sendMessage 文本，但用户在会话里能看到转接话术；
+        多轮回放时把它写回上下文，下一轮才能看到 AI 对上一轮有回复。
+        """
+        actions = cls._extract_ai_actions(response_data)
+        assistant_created_at = float(response_received_at or time.time())
+        messages: List[Dict[str, Any]] = []
+        for action in actions:
+            if action.get("actionType") != "forward":
+                continue
+            payload = action.get("payload")
+            if not isinstance(payload, dict):
+                continue
+            content = str(payload.get("transfer_msg") or "").strip()
+            if not content:
+                continue
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": content,
+                    "created_at": assistant_created_at,
+                }
+            )
+        return messages
 
     @classmethod
     def extract_ai_reply(cls, response_data: Dict[str, Any]) -> Optional[str]:
