@@ -103,47 +103,66 @@ class _RejectedChatAPI:
         }
 
 
-def test_chat_answer_converts_message_timestamps_to_milliseconds() -> None:
+def _chat_kwargs(**overrides: Any) -> Dict[str, Any]:
+    """新契约要求显式传店铺、平台和用户身份字段。"""
+    kwargs: Dict[str, Any] = {
+        "account": "account",
+        "platform": "tmall",
+        "shop_id": "585",
+        "shop_name": "shop_585",
+        "username": "tmall_user",
+        "dnick": "tmall_user",
+        "uid": "tmall_user",
+        "messages": [],
+    }
+    kwargs.update(overrides)
+    return kwargs
+
+
+def test_chat_answer_requires_millisecond_message_timestamps() -> None:
     client = _RecordingClient()
     api = ChatAPI(client=client)
 
     api.chat_answer(
-        account="account",
-        messages=[
-            {"role": "user", "content": "seconds", "created_at": 1793326753},
-            {"role": "assistant", "content": "millis", "created_at": 1793326753423},
-            {"role": "user", "content": "missing"},
-        ],
+        **_chat_kwargs(
+            messages=[
+                {"role": "user", "content": "millis", "created_at": 1793326753423},
+                {"role": "user", "content": "missing"},
+            ]
+        )
     )
 
     timestamps = [message["created_at"] for message in client.payload["messages"]]
-    # 秒级时间戳补到毫秒，毫秒级保持原值，缺省取当前毫秒时间
-    assert timestamps[0] == 1793326753000
-    assert timestamps[1] == 1793326753423
+    assert timestamps[0] == 1793326753423
     assert all(isinstance(timestamp, int) for timestamp in timestamps)
-    assert timestamps[2] >= 1_000_000_000_000
+    # 缺省按当前毫秒时间补齐
+    assert timestamps[1] >= 1_000_000_000_000
+
+    # 秒级时间戳不再兼容，直接拒绝
+    with pytest.raises(ValueError, match="millisecond"):
+        api.chat_answer(
+            **_chat_kwargs(
+                messages=[{"role": "user", "content": "seconds", "created_at": 1793326753}]
+            )
+        )
 
 
-def test_chat_answer_defaults_user_identity_fields_to_username() -> None:
+def test_chat_answer_sends_identity_fields_as_given() -> None:
     client = _RecordingClient()
     api = ChatAPI(client=client)
 
-    api.chat_answer(account="account", username="tmall_user", messages=[])
+    api.chat_answer(**_chat_kwargs(dnick="nick_a", uid="uid_a"))
 
     assert client.payload["username"] == "tmall_user"
-    assert client.payload["dnick"] == "tmall_user"
-    assert client.payload["uid"] == "tmall_user"
-
-    api.chat_answer(
-        account="account",
-        username="tmall_user",
-        dnick="nick_a",
-        uid="uid_a",
-        messages=[],
-    )
-
     assert client.payload["dnick"] == "nick_a"
     assert client.payload["uid"] == "uid_a"
+
+
+def test_chat_answer_requires_explicit_identity_fields() -> None:
+    api = ChatAPI(client=_RecordingClient())
+
+    with pytest.raises(TypeError):
+        api.chat_answer(account="account", messages=[])
 
 
 def test_context_relative_times_are_resolved_against_now(monkeypatch: Any) -> None:
@@ -161,9 +180,9 @@ def test_context_relative_times_are_resolved_against_now(monkeypatch: Any) -> No
     prepared = runner._prepare_context_messages(normalized)
 
     assert [message["created_at"] for message in prepared] == [
-        int(fixed_now - 24 * 3600),
-        int(fixed_now - 90 * 60),
-        int(fixed_now),
+        int((fixed_now - 24 * 3600) * 1000),
+        int((fixed_now - 90 * 60) * 1000),
+        int(fixed_now * 1000),
     ]
 
 
@@ -172,6 +191,14 @@ def test_context_invalid_relative_time_is_rejected() -> None:
         runner._normalize_context_messages(
             [{"role": "user", "content": "bad", "created_at": "-48hours-ago"}],
             "invalid_relative_case",
+        )
+
+
+def test_context_numeric_seconds_timestamp_is_rejected() -> None:
+    with pytest.raises(ValueError, match="millisecond"):
+        runner._normalize_context_messages(
+            [{"role": "user", "content": "old", "created_at": 1793326753}],
+            "seconds_timestamp_case",
         )
 
 
@@ -186,7 +213,7 @@ def test_context_absolute_datetime_is_parsed_as_utc8() -> None:
         datetime.datetime(
             2026, 10, 20, 10, 0,
             tzinfo=datetime.timezone(datetime.timedelta(hours=8)),
-        ).timestamp()
+        ).timestamp() * 1000
     )
     assert prepared[0]["created_at"] == expected
 
@@ -207,7 +234,7 @@ def test_forward_transfer_message_is_available_for_history() -> None:
     messages = ChatAPI.extract_transfer_messages(response, response_received_at=123.5)
 
     assert messages == [
-        {"role": "assistant", "content": "好的，给您转接高级客服", "created_at": 123.5}
+        {"role": "assistant", "content": "好的，给您转接高级客服", "created_at": 123500}
     ]
 
 

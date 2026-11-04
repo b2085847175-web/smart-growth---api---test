@@ -733,14 +733,23 @@ def _normalize_context_messages(raw_messages: Any, case_name: str) -> List[Dict[
 
                 try:
 
-                    normalized_message["created_at"] = int(float(created_at))
+                    numeric_created_at = int(float(created_at))
 
                 except (TypeError, ValueError):
 
                     raise ValueError(
-                        f"[{case_name}] context_messages[{index}].created_at must be a timestamp, "
+                        f"[{case_name}] context_messages[{index}].created_at must be a millisecond timestamp, "
                         f"a relative time like -48h / -30m / now, or a datetime like 2026-10-20 10:00"
                     )
+
+                if numeric_created_at < 1_000_000_000_000:
+
+                    raise ValueError(
+                        f"[{case_name}] context_messages[{index}].created_at must be a millisecond timestamp, "
+                        f"got: {created_at!r}"
+                    )
+
+                normalized_message["created_at"] = numeric_created_at
 
         context_messages.append(normalized_message)
 
@@ -755,35 +764,45 @@ def _prepare_context_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, 
 
         return []
 
-    start_at = time.time() - len(messages) - 5
+    start_at = int((time.time() - len(messages) - 5) * 1000)
 
     prepared_messages: List[Dict[str, Any]] = []
 
     for index, message in enumerate(messages):
 
-        created_at = message.get("created_at", start_at + index)
+        created_at = message.get("created_at")
 
-        relative_offset = _parse_relative_time(created_at)
+        if created_at is None:
 
-        absolute_time = _parse_absolute_time(created_at)
-
-        if relative_offset is not None:
-
-            normalized_created_at = int(time.time() + relative_offset)
-
-        elif absolute_time is not None:
-
-            normalized_created_at = int(absolute_time)
+            normalized_created_at = start_at + index * 1000
 
         else:
 
-            try:
+            relative_offset = _parse_relative_time(created_at)
 
-                normalized_created_at = int(float(created_at))
+            absolute_time = _parse_absolute_time(created_at)
 
-            except (TypeError, ValueError):
+            if relative_offset is not None:
 
-                raise ValueError(f"invalid context message created_at: {created_at!r}")
+                normalized_created_at = int((time.time() + relative_offset) * 1000)
+
+            elif absolute_time is not None:
+
+                normalized_created_at = int(absolute_time * 1000)
+
+            else:
+
+                try:
+
+                    normalized_created_at = int(float(created_at))
+
+                except (TypeError, ValueError):
+
+                    raise ValueError(f"invalid context message created_at: {created_at!r}")
+
+                if normalized_created_at < 1_000_000_000_000:
+
+                    raise ValueError(f"context message created_at must be a millisecond timestamp: {created_at!r}")
 
         prepared_messages.append(
             {
@@ -1959,7 +1978,7 @@ def _run_answer_case(
 
                             "media_url": extra_message.get("media_url", ""),
 
-                            "created_at": int(turn_send_at) + offset,
+                            "created_at": int(turn_send_at * 1000) + offset * 1000,
 
                         }
 
@@ -1973,7 +1992,7 @@ def _run_answer_case(
 
                         "content": question,
 
-                        "created_at": int(turn_send_at) + len(extra_messages),
+                        "created_at": int(turn_send_at * 1000) + len(extra_messages) * 1000,
 
                     }
 
@@ -1994,6 +2013,10 @@ def _run_answer_case(
                 shop_name=runtime["shop_name"],
 
                 username=runtime_username,
+
+                dnick=runtime_username,
+
+                uid=runtime_username,
 
                 is_test=runtime["is_test"],
 

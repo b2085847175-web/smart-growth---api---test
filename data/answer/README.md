@@ -80,8 +80,8 @@ cases:
 也支持按 UTC+8 解析的绝对时间（例如 `2026-10-20 10:00`）。
 不写时 runner 会自动按当前时间填充（`common/answer_runner.py:_prepare_context_messages`）。
 
-YAML 里也可以写秒级时间戳；发请求时 `api_object/chat_api.py` 会把每条消息的
-`created_at` 统一转成毫秒时间戳（已经是毫秒的保持原值）。`last_order_time` 仍是秒级。
+YAML 里的数字时间戳必须是毫秒（13 位）；runner 和接口层都不再把秒级时间戳转毫秒，
+写秒级会直接报错。`last_order_time` 仍是秒级（10 位）。
 
 一轮先发送多张图片或多条消息时，使用 `turns[].messages`；runner 在该轮问题之前追加这些消息。
 转接动作的 `transfer_msg` 会作为客服回复加入后续上下文。
