@@ -45,7 +45,8 @@ project_root/
 │   ├── product/
 │   │   └── test_product.py
 │   └── quality_inspection/
-│       └── test_quality_inspection_list.py  # 质检列表接口调通用例
+│       ├── test_quality_inspection_list.py       # 质检列表接口调通用例
+│       └── test_ai_quality_inspection_list.py    # AI 质检洞察列表接口调通用例
 ├── run_tests.py
 └── requirements.txt
 ```
@@ -115,6 +116,19 @@ $env:ANSWER_SUITES = "usage_instruction_scene"
 
 只验证调得通（HTTP 200 + 业务 code 200），不做业务断言；日志里会打出 `total` 和前 3 条
 记录的 username / level / categories。新增参数只支持上面 6 个，写别的会在收集阶段直接报错。
+
+### AI 质检洞察列表接口（调通）
+
+`POST /api/ai-quality-inspection/list` 的参数写在 `data/quality_inspection/ai_insight_list_cases.yaml`，
+一条 case 一组参数（参数名跟接口一致：`shop_ids` / `page` / `page_size` / `start_time` /
+`end_time`），时间戳是 UTC+8 的秒级 epoch。
+
+```powershell
+.\.venv\Scripts\python.exe run_tests.py --env dev --pattern "test_ai_quality_inspection_list.py" -s
+```
+
+只验证调得通（HTTP 200 + 业务 code 200）；日志里会打出 `total` 和前 3 条记录的
+request_id / username / has_issues / insight_types / summary。
 
 ### 重复跑 N 次（看稳定性）
 

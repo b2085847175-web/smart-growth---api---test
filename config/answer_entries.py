@@ -58,6 +58,8 @@ CONSOLE_FILES: List[Any] = [
 ALL_FILES: List[str] = [
     # daily：日常高频验证、线上反馈复现、现象复现
     "data/answer/daily/ai_quality_tag_review_context_cases.yaml",
+    "data/answer/daily/ai_quality_tag_address_context_cases.yaml",
+    "data/answer/daily/ai_quality_tag_answer_mismatch_context_cases.yaml",
     "data/answer/daily/ai_core_intent_qc_context_76.yaml",
     "data/answer/daily/ai_core_intent_shipping_origin_cases.yaml",
     "data/answer/daily/region_usability_misintent_cases.yaml",
