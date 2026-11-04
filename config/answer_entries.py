@@ -1,4 +1,4 @@
-﻿"""`/chat/answer` 执行入口：daily / multi_scene / regression / console / all。
+"""`/chat/answer` 执行入口：daily / multi_scene / regression / console / all。
 
 - daily：日常执行，只运行 DAILY_FILES 登记的文件。
 - multi_scene：双场景单句验证，只收集场景命中、不做断言。
@@ -71,6 +71,7 @@ ALL_FILES: List[str] = [
     "data/answer/daily/order_memo_cases.yaml",
     "data/answer/daily/context_history_48h_cases.yaml",
     "data/answer/daily/repeat_inquiry_phrases_cases.yaml",
+    "data/answer/daily/repeat_question_reply_cases.yaml",
     "data/answer/daily/review_cashback_repeat_cases.yaml",
     "data/answer/daily/multi_scene_single_question_cases.yaml",
     "data/answer/daily/daily_product_link_comparison.yaml",
