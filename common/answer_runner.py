@@ -73,14 +73,19 @@ _TOKEN_CACHE: Dict[str, str] = {}
 
 
 # testcase 负责指定 /chat/answer 默认参与执行的数据分类文件。
-
 # 每个 YAML 文件名就是测试分类；执行策略仍由该文件顶部的 suite 配置管理。
 
 ANSWER_DATA_FILES = [
 
-    "data/answer/core/shop_585_merged_cases.yaml",
+    "data/answer/daily/region_usability_misintent_cases.yaml",
 
-    "data/answer/core/screenshot_history_cases.yaml",
+    "data/answer/daily/ai_core_intent_shipping_origin_cases.yaml",
+
+    "data/answer/daily/promise_commitment_context_cases.yaml",
+
+    "data/answer/daily/online_feedback_cases.yaml",
+
+    "data/answer/smoke/basic_reply_smoke_cases.yaml",
 
 ]
 

@@ -545,13 +545,13 @@ def test_entry_suite_defaults_reject_unknown_key(tmp_path: Path, monkeypatch: py
 
 def test_resolve_case_files_accepts_dict_entry() -> None:
     resolved = _resolve_case_files(
-        [{"path": "data/answer/regression/scene_multiturn_cases.yaml", "case_names": r"^scene_001_"}]
+        [{"path": "data/answer/daily/region_usability_misintent_cases.yaml", "case_names": r"^r01_"}]
     )
 
     assert len(resolved) == 1
     path, pattern = resolved[0]
-    assert path.name == "scene_multiturn_cases.yaml"
-    assert pattern is not None and pattern.pattern == "^scene_001_"
+    assert path.name == "region_usability_misintent_cases.yaml"
+    assert pattern is not None and pattern.pattern == "^r01_"
 
 
 def test_target_env_falls_back_to_dev_not_dotenv_env(monkeypatch: pytest.MonkeyPatch) -> None:
